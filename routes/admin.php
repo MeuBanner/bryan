@@ -167,7 +167,7 @@ return function (App $app) {
             $g->get('/admin/configuracoes/carrinho-abandonado', SettingsController::class . ':abandonedCart');
             $g->post('/admin/configuracoes/carrinho-abandonado', SettingsController::class . ':saveAbandonedCart');
         })->add(new RoleGateMiddleware('settings'));
-    })->add(new AdminAuthMiddleware($app->getResponseFactory()));
+    })->add(new AdminAuthMiddleware($app->getResponseFactory(), $app->getContainer()->get(\App\Repositories\AdminUserRepository::class)));
 
     // Webhook do Mercado Pago fica fora da autenticação admin (chamado pelo gateway).
     $app->post('/webhooks/mercadopago', MercadoPagoWebhookController::class)
