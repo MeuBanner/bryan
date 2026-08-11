@@ -1,0 +1,12 @@
+RewriteEngine On
+
+# Bloqueia acesso direto a pastas de aplicação (tudo exceto assets/, uploads/ e o front controller)
+RewriteRule ^(config|src|templates|routes|database|storage|vendor)(/|$) - [F,L]
+
+# Se o arquivo/pasta requisitado existir fisicamente (assets, uploads, index.php), serve direto
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Caso contrário, tudo passa pelo front controller (rotas amigáveis)
+RewriteRule ^ index.php [QSA,L]
