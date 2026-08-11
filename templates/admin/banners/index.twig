@@ -1,0 +1,40 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Banners{% endblock %}
+
+{% block content %}
+<div class="admin-topbar">
+    <h1>Banners</h1>
+    <a href="{{ base_url('/admin/banners/novo') }}" class="btn btn-primary">Novo banner</a>
+</div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<table class="data-table">
+    <thead><tr><th></th><th>Título</th><th>Período</th><th>Ordem</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for banner in banners %}
+        <tr>
+            <td><img src="{{ base_url(banner.image_desktop) }}" class="thumb" style="width:70px;height:44px;"></td>
+            <td>{{ banner.title ?: '—' }}</td>
+            <td>
+                {{ banner.starts_at ? banner.starts_at|date('d/m/Y') : '—' }} a {{ banner.ends_at ? banner.ends_at|date('d/m/Y') : '—' }}
+            </td>
+            <td>{{ banner.sort_order }}</td>
+            <td><span class="badge badge-{{ banner.status == 'active' ? 'active' : 'inactive' }}">{{ banner.status == 'active' ? 'Ativo' : 'Inativo' }}</span></td>
+            <td>
+                <a href="{{ base_url('/admin/banners/' ~ banner.id ~ '/editar') }}" class="btn btn-sm">Editar</a>
+                <form method="post" action="{{ base_url('/admin/banners/' ~ banner.id ~ '/excluir') }}" style="display:inline;" onsubmit="return confirm('Excluir este banner?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6">Nenhum banner cadastrado.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Em manutenção — {{ setting('store_name', 'Loja de Facas') }}</title>
+    <link rel="stylesheet" href="{{ base_url('/assets/css/site.css') }}">
+</head>
+<body>
+    <div class="empty-state" style="min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <h1>{{ setting('store_name', 'Loja de Facas') }}</h1>
+        <p>{{ message }}</p>
+    </div>
+</body>
+</html>

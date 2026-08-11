@@ -4,34 +4,64 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Admin{% endblock %} — {{ setting('store_name', 'Loja de Facas') }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="{{ base_url('/assets/css/admin.css') }}">
 </head>
 <body>
 <div class="admin-shell">
     <aside class="admin-sidebar">
         <div class="brand">{{ setting('store_name', 'Loja de Facas') }}</div>
-        <a href="{{ base_url('/admin') }}">Dashboard</a>
+        <a href="{{ base_url('/admin') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
 
+        {% if admin_can('products') %}
         <div class="group-label">Catálogo</div>
         <a href="{{ base_url('/admin/categorias') }}">Categorias</a>
         <a href="{{ base_url('/admin/produtos') }}">Produtos</a>
+        {% endif %}
+        {% if admin_can('stock') %}
+        <a href="{{ base_url('/admin/estoque') }}">Estoque</a>
+        {% endif %}
 
+        {% if admin_can('orders') or admin_can('coupons') or admin_can('abandoned_carts') %}
         <div class="group-label">Vendas</div>
-        <a href="{{ base_url('/admin/pedidos') }}">Pedidos</a>
-        <a href="{{ base_url('/admin/cupons') }}">Cupons</a>
-        <a href="{{ base_url('/admin/carrinhos-abandonados') }}">Carrinhos abandonados</a>
+        {% if admin_can('orders') %}<a href="{{ base_url('/admin/pedidos') }}">Pedidos</a>{% endif %}
+        {% if admin_can('coupons') %}<a href="{{ base_url('/admin/cupons') }}">Cupons</a>{% endif %}
+        {% if admin_can('offers') %}<a href="{{ base_url('/admin/ofertas') }}">Ofertas</a>{% endif %}
+        {% if admin_can('abandoned_carts') %}<a href="{{ base_url('/admin/carrinhos-abandonados') }}">Carrinhos abandonados</a>{% endif %}
+        {% endif %}
 
+        {% if admin_can('banners') or admin_can('popups') %}
+        <div class="group-label">Marketing</div>
+        {% if admin_can('banners') %}<a href="{{ base_url('/admin/banners') }}">Banners</a>{% endif %}
+        {% if admin_can('popups') %}<a href="{{ base_url('/admin/popups') }}">Popups</a>{% endif %}
+        {% endif %}
+
+        {% if admin_can('cash_flow') or admin_can('reports') %}
+        <div class="group-label">Financeiro</div>
+        {% if admin_can('cash_flow') %}<a href="{{ base_url('/admin/financeiro') }}">Fluxo de caixa</a>{% endif %}
+        {% if admin_can('reports') %}<a href="{{ base_url('/admin/relatorios') }}">Relatórios</a>{% endif %}
+        {% endif %}
+
+        {% if admin_can('settings') or admin_role() == 'super_admin' %}
         <div class="group-label">Configurações</div>
         <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}">Funcionalidades</a>
         <a href="{{ base_url('/admin/configuracoes/loja') }}">Dados da loja</a>
+        <a href="{{ base_url('/admin/configuracoes/aparencia') }}">Aparência</a>
+        <a href="{{ base_url('/admin/configuracoes/seo') }}">SEO</a>
+        <a href="{{ base_url('/admin/configuracoes/funcionamento') }}">Funcionamento</a>
         <a href="{{ base_url('/admin/configuracoes/cliente') }}">Identificação do cliente</a>
         <a href="{{ base_url('/admin/configuracoes/frete') }}">Frete</a>
         <a href="{{ base_url('/admin/configuracoes/pix') }}">Pix</a>
         <a href="{{ base_url('/admin/configuracoes/mercadopago') }}">Mercado Pago</a>
         <a href="{{ base_url('/admin/configuracoes/carrinho-abandonado') }}">Carrinho abandonado</a>
         <a href="{{ base_url('/admin/configuracoes/email') }}">E-mail</a>
+        {% if admin_role() == 'super_admin' %}
+            <a href="{{ base_url('/admin/usuarios') }}">Usuários</a>
+        {% endif %}
+        {% endif %}
 
-        <form method="post" action="{{ base_url('/admin/logout') }}" style="padding: 16px 20px;">
+        <div class="group-label">{{ admin_role() ? role_label(admin_role()) : '' }}</div>
+        <form method="post" action="{{ base_url('/admin/logout') }}" style="padding: 0 20px 16px;">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn btn-sm" style="width:100%;">Sair</button>
         </form>
@@ -41,5 +71,6 @@
         {% block content %}{% endblock %}
     </main>
 </div>
+{% block scripts %}{% endblock %}
 </body>
 </html>

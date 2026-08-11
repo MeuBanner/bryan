@@ -111,30 +111,47 @@ final class ProductController
     private function handleImageUpload(Request $request, int $productId): void
     {
         $files = $request->getUploadedFiles();
-        /** @var UploadedFileInterface|null $file */
-        $file = $files['image'] ?? null;
+        /** @var UploadedFileInterface[] $uploaded */
+        $uploaded = $files['images'] ?? [];
 
-        if (!$file || $file->getError() !== UPLOAD_ERR_OK) {
-            return;
+        foreach ($uploaded as $file) {
+            if (!$file instanceof UploadedFileInterface || $file->getError() !== UPLOAD_ERR_OK) {
+                continue;
+            }
+
+            $mime = $file->getClientMediaType();
+            if (!isset(self::ALLOWED_MIME[$mime]) || $file->getSize() > 5 * 1024 * 1024) {
+                continue;
+            }
+
+            $filename = 'produto-' . $productId . '-' . bin2hex(random_bytes(6)) . '.' . self::ALLOWED_MIME[$mime];
+            $file->moveTo(uploads_dir() . '/' . $filename);
+
+            $this->products->addImage($productId, 'uploads/products/' . $filename);
+        }
+    }
+
+    public function setPrimaryImage(Request $request, Response $response, array $args): Response
+    {
+        $data = (array) $request->getParsedBody();
+
+        if (csrf_verify($data['csrf_token'] ?? null)) {
+            $this->products->setPrimaryImage((int) $args['id'], (int) $args['imageId']);
+            flash_set('success', 'Imagem principal atualizada.');
         }
 
-        $mime = $file->getClientMediaType();
-        if (!isset(self::ALLOWED_MIME[$mime])) {
-            flash_set('error', 'Formato de imagem não suportado. Use JPG, PNG ou WEBP.');
+        return $response->withHeader('Location', base_url('/admin/produtos/' . $args['id'] . '/editar'))->withStatus(302);
+    }
 
-            return;
+    public function reorderImages(Request $request, Response $response, array $args): Response
+    {
+        $data = (array) $request->getParsedBody();
+
+        if (csrf_verify($data['csrf_token'] ?? null)) {
+            $this->products->reorderImages((int) $args['id'], (array) ($data['image_ids'] ?? []));
         }
 
-        if ($file->getSize() > 5 * 1024 * 1024) {
-            flash_set('error', 'Imagem maior que 5MB.');
-
-            return;
-        }
-
-        $filename = 'produto-' . $productId . '-' . bin2hex(random_bytes(6)) . '.' . self::ALLOWED_MIME[$mime];
-        $file->moveTo(uploads_dir() . '/' . $filename);
-
-        $this->products->addImage($productId, 'uploads/products/' . $filename);
+        return $response->withHeader('Location', base_url('/admin/produtos/' . $args['id'] . '/editar'))->withStatus(302);
     }
 
     public function destroy(Request $request, Response $response, array $args): Response

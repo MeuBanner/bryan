@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS popups (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(150) NULL,
+    text TEXT NULL,
+    image VARCHAR(255) NULL,
+    button_text VARCHAR(60) NULL,
+    button_link VARCHAR(255) NULL,
+    status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+    starts_at DATETIME NULL,
+    ends_at DATETIME NULL,
+    delay_seconds INT NOT NULL DEFAULT 3,
+    once_per_session TINYINT(1) NOT NULL DEFAULT 1,
+    reshow_after_hours INT NOT NULL DEFAULT 24,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -6,11 +6,23 @@
 <div class="admin-topbar"><h1>Dashboard</h1></div>
 
 <div class="stat-grid">
-    <div class="stat-card"><div class="value">{{ stats.products }}</div><div class="label">Produtos</div></div>
-    <div class="stat-card"><div class="value">{{ stats.categories }}</div><div class="label">Categorias</div></div>
-    <div class="stat-card"><div class="value">{{ stats.orders }}</div><div class="label">Pedidos</div></div>
-    <div class="stat-card"><div class="value">{{ stats.orders_today }}</div><div class="label">Pedidos hoje</div></div>
+    <div class="stat-card"><div class="value">{{ stats.sales_today|money }}</div><div class="label">Vendas do dia</div></div>
+    <div class="stat-card"><div class="value">{{ stats.revenue_month|money }}</div><div class="label">Faturamento do mês</div></div>
+    <div class="stat-card"><div class="value">{{ stats.orders_pending }}</div><div class="label">Pedidos pendentes</div></div>
+    <div class="stat-card"><div class="value">{{ stats.products }}</div><div class="label">Produtos cadastrados</div></div>
+    <div class="stat-card"><div class="value">{{ stats.low_stock }}</div><div class="label">Estoque baixo</div></div>
+    <div class="stat-card"><div class="value">{{ stats.out_of_stock }}</div><div class="label">Sem estoque</div></div>
     <div class="stat-card"><div class="value">{{ stats.abandoned_carts }}</div><div class="label">Carrinhos abandonados</div></div>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0;">Vendas nos últimos 14 dias</h2>
+    <canvas id="salesChart" height="90"></canvas>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0;">Produtos mais vendidos (mês)</h2>
+    <canvas id="topProductsChart" height="90"></canvas>
 </div>
 
 <div class="card">
@@ -34,4 +46,38 @@
         <p>Nenhum pedido ainda.</p>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('salesChart'), {
+    type: 'line',
+    data: {
+        labels: {{ chartLabels|json_encode|raw }},
+        datasets: [{
+            label: 'Vendas (R$)',
+            data: {{ chartValues|json_encode|raw }},
+            borderColor: '#a9762c',
+            backgroundColor: 'rgba(169,118,44,.15)',
+            tension: 0.3,
+            fill: true,
+        }],
+    },
+    options: { plugins: { legend: { display: false } } },
+});
+
+new Chart(document.getElementById('topProductsChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for p in topProducts %}{{ p.name|json_encode|raw }},{% endfor %}],
+        datasets: [{
+            label: 'Unidades vendidas',
+            data: [{% for p in topProducts %}{{ p.quantity }},{% endfor %}],
+            backgroundColor: '#2f6f4f',
+        }],
+    },
+    options: { plugins: { legend: { display: false } } },
+});
+</script>
 {% endblock %}

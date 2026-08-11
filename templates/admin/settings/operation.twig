@@ -1,0 +1,26 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Funcionamento{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Funcionamento</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<div class="card">
+    <form method="post" action="{{ base_url('/admin/configuracoes/funcionamento') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row">
+            <label><input type="checkbox" name="store_open" value="1" {{ storeOpen ? 'checked' : '' }}> Loja aberta para vendas</label>
+            <div class="hint">Quando desmarcado, o site público exibe a mensagem de manutenção abaixo em todas as páginas.</div>
+        </div>
+        <div class="form-row">
+            <label>Mensagem de manutenção</label>
+            <textarea name="maintenance_message" rows="3">{{ maintenanceMessage }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+</div>
+{% endblock %}

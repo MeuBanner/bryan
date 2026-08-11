@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS banners (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(150) NULL,
+    subtitle VARCHAR(255) NULL,
+    button_text VARCHAR(60) NULL,
+    button_link VARCHAR(255) NULL,
+    image_desktop VARCHAR(255) NOT NULL,
+    image_mobile VARCHAR(255) NULL,
+    status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+    sort_order INT NOT NULL DEFAULT 0,
+    starts_at DATETIME NULL,
+    ends_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

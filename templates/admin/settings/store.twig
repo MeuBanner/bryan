@@ -10,16 +10,60 @@
 {% endfor %}
 
 <div class="card">
-    <form method="post" action="{{ base_url('/admin/configuracoes/loja') }}">
+    <form method="post" enctype="multipart/form-data" action="{{ base_url('/admin/configuracoes/loja') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="form-row">
-            <label>Nome da loja</label>
-            <input type="text" name="store_name" value="{{ storeName }}">
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Nome da loja</label>
+                <input type="text" name="store_name" value="{{ storeName }}">
+            </div>
+            <div class="form-row">
+                <label>E-mail</label>
+                <input type="email" name="store_email" value="{{ storeEmail }}">
+            </div>
+            <div class="form-row">
+                <label>Telefone</label>
+                <input type="text" name="store_phone" value="{{ storePhone }}">
+            </div>
+            <div class="form-row">
+                <label>WhatsApp (com DDI e DDD, apenas números)</label>
+                <input type="text" name="whatsapp_number" value="{{ whatsappNumber }}" placeholder="5511999999999">
+            </div>
         </div>
+
         <div class="form-row">
-            <label>WhatsApp da loja (com DDI e DDD, apenas números)</label>
-            <input type="text" name="whatsapp_number" value="{{ whatsappNumber }}" placeholder="5511999999999">
+            <label>Endereço</label>
+            <input type="text" name="store_address" value="{{ storeAddress }}">
         </div>
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Instagram (link)</label>
+                <input type="text" name="store_instagram" value="{{ storeInstagram }}">
+            </div>
+            <div class="form-row">
+                <label>Facebook (link)</label>
+                <input type="text" name="store_facebook" value="{{ storeFacebook }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <label>Mensagem padrão do botão flutuante de WhatsApp</label>
+            <textarea name="whatsapp_default_message" rows="2">{{ whatsappDefaultMessage }}</textarea>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Logo {% if storeLogo %}<img src="{{ base_url(storeLogo) }}" class="thumb">{% endif %}</label>
+                <input type="file" name="logo" accept="image/*">
+            </div>
+            <div class="form-row">
+                <label>Favicon {% if storeFavicon %}<img src="{{ base_url(storeFavicon) }}" class="thumb">{% endif %}</label>
+                <input type="file" name="favicon" accept="image/*">
+            </div>
+        </div>
+
         <button type="submit" class="btn btn-primary">Salvar</button>
     </form>
 </div>

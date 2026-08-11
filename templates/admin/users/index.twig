@@ -1,0 +1,35 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Usuários{% endblock %}
+
+{% block content %}
+<div class="admin-topbar">
+    <h1>Usuários administrativos</h1>
+    <a href="{{ base_url('/admin/usuarios/novo') }}" class="btn btn-primary">Novo usuário</a>
+</div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<table class="data-table">
+    <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for user in users %}
+        <tr>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ role_label(user.role) }}</td>
+            <td><span class="badge badge-{{ user.status == 'active' ? 'active' : 'inactive' }}">{{ user.status == 'active' ? 'Ativo' : 'Inativo' }}</span></td>
+            <td>
+                <a href="{{ base_url('/admin/usuarios/' ~ user.id ~ '/editar') }}" class="btn btn-sm">Editar</a>
+                <form method="post" action="{{ base_url('/admin/usuarios/' ~ user.id ~ '/excluir') }}" style="display:inline;" onsubmit="return confirm('Excluir este usuário?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

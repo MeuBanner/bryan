@@ -1,0 +1,45 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Ofertas{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Ofertas</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<p class="hint">Marque "Oferta" e defina o preço promocional para que o produto apareça em <a href="{{ base_url('/ofertas') }}" target="_blank">/ofertas</a>. As datas são opcionais.</p>
+
+{% for product in result.items %}
+<div class="card">
+    <form method="post" action="{{ base_url('/admin/ofertas/' ~ product.id) }}" class="form-grid" style="align-items:flex-end;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row" style="grid-column: span 2;">
+            <label>Produto</label>
+            <div style="padding-top:8px; font-weight:600;">{{ product.name }} <span class="hint">({{ product.price|money }})</span></div>
+        </div>
+        <div class="form-row">
+            <label>Preço promocional</label>
+            <input type="number" step="0.01" name="promo_price" value="{{ product.promo_price ?? '' }}">
+        </div>
+        <div class="form-row">
+            <label><input type="checkbox" name="is_offer" value="1" {{ product.is_offer ? 'checked' : '' }}> É oferta</label>
+        </div>
+        <div class="form-row">
+            <label>Início</label>
+            <input type="datetime-local" name="offer_starts_at" value="{{ product.offer_starts_at ?? '' }}">
+        </div>
+        <div class="form-row">
+            <label>Fim</label>
+            <input type="datetime-local" name="offer_ends_at" value="{{ product.offer_ends_at ?? '' }}">
+        </div>
+        <div class="form-row">
+            <button type="submit" class="btn btn-primary btn-sm">Salvar</button>
+        </div>
+    </form>
+</div>
+{% else %}
+    <p>Nenhum produto cadastrado.</p>
+{% endfor %}
+{% endblock %}

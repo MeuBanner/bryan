@@ -17,7 +17,7 @@ final class WhatsappMessageBuilder
         $storeName = (string) $this->features->setting('store_name', 'Loja');
 
         $lines = [];
-        $lines[] = "Olá, {$storeName}! Quero finalizar o pedido *{$order['order_number']}*:";
+        $lines[] = "Olá, {$storeName}! Quero finalizar o pedido *#{$order['order_number']}*:";
         $lines[] = '';
 
         foreach ($items as $item) {

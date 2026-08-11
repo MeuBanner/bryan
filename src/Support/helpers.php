@@ -60,18 +60,23 @@ if (!function_exists('base_url')) {
 }
 
 if (!function_exists('order_number_generate')) {
-    function order_number_generate(): string
+    function order_number_generate(int $sequenceToday = 0): string
     {
-        return date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+        return sprintf('PED-%s-%04d', date('Ymd'), $sequenceToday + 1);
     }
 }
 
 if (!function_exists('uploads_dir')) {
-    function uploads_dir(): string
+    function uploads_dir(string $subfolder = 'products'): string
     {
         $root = App::container()->get('settings')['root_dir'];
+        $dir = $root . '/uploads/' . trim($subfolder, '/');
 
-        return $root . '/uploads/products';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+
+        return $dir;
     }
 }
 
@@ -79,6 +84,31 @@ if (!function_exists('cart_token_generate')) {
     function cart_token_generate(): string
     {
         return bin2hex(random_bytes(20));
+    }
+}
+
+if (!function_exists('admin_role')) {
+    function admin_role(): ?string
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+
+        return $_SESSION['admin_role'] ?? null;
+    }
+}
+
+if (!function_exists('admin_can')) {
+    function admin_can(string $module): bool
+    {
+        return \App\Support\Roles::can(admin_role(), $module);
+    }
+}
+
+if (!function_exists('role_label')) {
+    function role_label(string $role): string
+    {
+        return \App\Support\Roles::label($role);
     }
 }
 

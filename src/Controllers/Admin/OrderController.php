@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Admin;
 
+use App\Repositories\CashTransactionRepository;
 use App\Repositories\OrderRepository;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -11,9 +12,12 @@ use Slim\Views\Twig;
 
 final class OrderController
 {
+    private const STATUSES = ['pending', 'in_whatsapp', 'awaiting_payment', 'paid', 'shipped', 'completed', 'cancelled'];
+
     public function __construct(
         private readonly Twig $view,
         private readonly OrderRepository $orders,
+        private readonly CashTransactionRepository $cashTransactions,
     ) {
     }
 
@@ -45,15 +49,46 @@ final class OrderController
     public function updateStatus(Request $request, Response $response, array $args): Response
     {
         $data = (array) $request->getParsedBody();
+        $orderId = (int) $args['id'];
 
         if (csrf_verify($data['csrf_token'] ?? null)) {
             $status = $data['status'] ?? '';
-            if (in_array($status, ['pending', 'in_whatsapp', 'confirmed', 'cancelled'], true)) {
-                $this->orders->updateStatus((int) $args['id'], $status);
+            if (in_array($status, self::STATUSES, true)) {
+                $this->orders->updateStatus($orderId, $status);
                 flash_set('success', 'Status do pedido atualizado.');
+
+                if ($status === 'paid') {
+                    $this->registerSaleIncome($orderId);
+                }
             }
         }
 
-        return $response->withHeader('Location', base_url('/admin/pedidos/' . $args['id']))->withStatus(302);
+        return $response->withHeader('Location', base_url('/admin/pedidos/' . $orderId))->withStatus(302);
+    }
+
+    /** Lanca automaticamente a entrada no financeiro quando o pedido e marcado como pago, sem duplicar. */
+    private function registerSaleIncome(int $orderId): void
+    {
+        if ($this->cashTransactions->existsForOrder($orderId)) {
+            return;
+        }
+
+        $order = $this->orders->find($orderId);
+        if (!$order) {
+            return;
+        }
+
+        $this->cashTransactions->create([
+            'type' => 'entrada',
+            'category' => 'Venda',
+            'description' => 'Venda referente ao pedido #' . $order['order_number'],
+            'amount' => $order['total'],
+            'transaction_date' => date('Y-m-d'),
+            'payment_method' => null,
+            'status' => 'confirmed',
+            'note' => null,
+            'order_id' => $orderId,
+            'admin_user_id' => null,
+        ]);
     }
 }

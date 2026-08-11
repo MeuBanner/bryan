@@ -1,0 +1,43 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Popups{% endblock %}
+
+{% block content %}
+<div class="admin-topbar">
+    <h1>Popups</h1>
+    <a href="{{ base_url('/admin/popups/novo') }}" class="btn btn-primary">Novo popup</a>
+</div>
+
+{% if not featureEnabled('popups_enabled') %}
+    <div class="alert alert-error">
+        Popups estão desativados. Ative em <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}">Funcionalidades</a> para exibi-los no site.
+    </div>
+{% endif %}
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<table class="data-table">
+    <thead><tr><th>Título</th><th>Atraso</th><th>Reexibir após</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for popup in popups %}
+        <tr>
+            <td>{{ popup.title ?: '—' }}</td>
+            <td>{{ popup.delay_seconds }}s</td>
+            <td>{{ popup.reshow_after_hours }}h</td>
+            <td><span class="badge badge-{{ popup.status == 'active' ? 'active' : 'inactive' }}">{{ popup.status == 'active' ? 'Ativo' : 'Inativo' }}</span></td>
+            <td>
+                <a href="{{ base_url('/admin/popups/' ~ popup.id ~ '/editar') }}" class="btn btn-sm">Editar</a>
+                <form method="post" action="{{ base_url('/admin/popups/' ~ popup.id ~ '/excluir') }}" style="display:inline;" onsubmit="return confirm('Excluir este popup?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5">Nenhum popup cadastrado.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

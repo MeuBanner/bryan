@@ -1,0 +1,29 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Aparência{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Aparência</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<div class="card">
+    <p class="hint">A cor de destaque é usada em botões, preços e links do site público.</p>
+    <form method="post" action="{{ base_url('/admin/configuracoes/aparencia') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Cor principal</label>
+                <input type="color" name="color_primary" value="{{ colorPrimary }}" style="height:44px;">
+            </div>
+            <div class="form-row">
+                <label>Cor secundária (texto)</label>
+                <input type="color" name="color_secondary" value="{{ colorSecondary }}" style="height:44px;">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+</div>
+{% endblock %}

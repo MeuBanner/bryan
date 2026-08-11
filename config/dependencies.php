@@ -46,6 +46,9 @@ return [
         $env->addFunction(new TwigFunction('base_url', 'base_url'));
         $env->addFunction(new TwigFunction('csrf_token', 'csrf_token'));
         $env->addFunction(new TwigFunction('cart_count', 'cart_count'));
+        $env->addFunction(new TwigFunction('admin_can', 'admin_can'));
+        $env->addFunction(new TwigFunction('admin_role', 'admin_role'));
+        $env->addFunction(new TwigFunction('role_label', 'role_label'));
         $env->addFilter(new TwigFilter('money', 'money'));
 
         return $twig;

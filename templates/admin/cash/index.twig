@@ -1,0 +1,60 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Financeiro{% endblock %}
+
+{% block content %}
+<div class="admin-topbar">
+    <h1>Fluxo de caixa</h1>
+    <a href="{{ base_url('/admin/financeiro/novo') }}" class="btn btn-primary">Novo lançamento</a>
+</div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<div class="stat-grid">
+    <div class="stat-card"><div class="value">{{ totals.income|money }}</div><div class="label">Total de entradas</div></div>
+    <div class="stat-card"><div class="value">{{ totals.expense|money }}</div><div class="label">Total de saídas</div></div>
+    <div class="stat-card"><div class="value">{{ totals.balance|money }}</div><div class="label">Saldo</div></div>
+    <div class="stat-card"><div class="value">{{ monthTotals.income|money }}</div><div class="label">Entradas do mês</div></div>
+    <div class="stat-card"><div class="value">{{ monthTotals.expense|money }}</div><div class="label">Saídas do mês</div></div>
+</div>
+
+<div class="categories-bar" style="margin-bottom:10px;">
+    <a href="{{ base_url('/admin/financeiro') }}" class="chip {{ not filterType ? 'active' : '' }}">Todos</a>
+    <a href="{{ base_url('/admin/financeiro') }}?type=entrada" class="chip {{ filterType == 'entrada' ? 'active' : '' }}">Entradas</a>
+    <a href="{{ base_url('/admin/financeiro') }}?type=saida" class="chip {{ filterType == 'saida' ? 'active' : '' }}">Saídas</a>
+</div>
+
+<table class="data-table">
+    <thead><tr><th>Data</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th></th></tr></thead>
+    <tbody>
+    {% for t in result.items %}
+        <tr>
+            <td>{{ t.transaction_date|date('d/m/Y') }}</td>
+            <td><span class="badge badge-{{ t.type == 'entrada' ? 'active' : 'inactive' }}">{{ t.type == 'entrada' ? 'Entrada' : 'Saída' }}</span></td>
+            <td>{{ t.category }}</td>
+            <td>{{ t.description }}</td>
+            <td>{{ t.amount|money }}</td>
+            <td>
+                <a href="{{ base_url('/admin/financeiro/' ~ t.id ~ '/editar') }}" class="btn btn-sm">Editar</a>
+                <form method="post" action="{{ base_url('/admin/financeiro/' ~ t.id ~ '/excluir') }}" style="display:inline;" onsubmit="return confirm('Excluir este lançamento?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6">Nenhum lançamento registrado.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% if result.pages > 1 %}
+<div style="margin-top:16px;">
+    {% for p in 1..result.pages %}
+        <a href="{{ base_url('/admin/financeiro') }}?page={{ p }}{{ filterType ? '&type=' ~ filterType : '' }}" class="btn btn-sm {{ p == result.page ? 'btn-primary' : '' }}">{{ p }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

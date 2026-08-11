@@ -11,6 +11,7 @@ use App\Repositories\OrderRepository;
 use App\Repositories\ProductRepository;
 use App\Services\Order\CheckoutMode\CheckoutModeFactory;
 use App\Services\Settings\FeatureManager;
+use App\Services\Stock\StockService;
 use PDO;
 use RuntimeException;
 
@@ -25,6 +26,7 @@ final class OrderService
         private readonly CustomerRepository $customers,
         private readonly FeatureManager $features,
         private readonly CheckoutModeFactory $checkoutModeFactory,
+        private readonly StockService $stockService,
     ) {
     }
 
@@ -83,8 +85,10 @@ final class OrderService
                 ? $this->customers->findOrCreate($name ?: null, $whatsapp ?: null, $email ?: null)
                 : null;
 
+            $orderNumber = order_number_generate($this->orders->countCreatedToday());
+
             $orderId = $this->orders->create([
-                'order_number' => order_number_generate(),
+                'order_number' => $orderNumber,
                 'customer_id' => $customerId,
                 'customer_name' => $name ?: null,
                 'customer_whatsapp' => $whatsapp ?: null,
@@ -106,7 +110,8 @@ final class OrderService
                     (float) $item['price_snapshot'],
                     (int) $item['quantity']
                 );
-                $this->products->decrementStock((int) $item['product_id'], (int) $item['quantity']);
+                $this->stockService->decrementForOrder((int) $item['product_id'], (int) $item['quantity'], "Pedido {$orderNumber}");
+                $this->products->incrementSales((int) $item['product_id'], (int) $item['quantity']);
             }
 
             if ($couponId) {

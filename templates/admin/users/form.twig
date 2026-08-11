@@ -1,0 +1,53 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}{{ user ? 'Editar usuário' : 'Novo usuário' }}{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>{{ user ? 'Editar usuário' : 'Novo usuário' }}</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<div class="card">
+    <form method="post" action="{{ user ? base_url('/admin/usuarios/' ~ user.id) : base_url('/admin/usuarios') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Nome</label>
+                <input type="text" name="name" value="{{ user.name ?? '' }}" required>
+            </div>
+            <div class="form-row">
+                <label>E-mail</label>
+                <input type="email" name="email" value="{{ user.email ?? '' }}" required>
+            </div>
+            <div class="form-row">
+                <label>Perfil</label>
+                <select name="role">
+                    {% for r in roles %}
+                        <option value="{{ r }}" {{ (user.role ?? 'admin') == r ? 'selected' : '' }}>{{ role_label(r) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if user %}
+            <div class="form-row">
+                <label>Status</label>
+                <select name="status">
+                    <option value="active" {{ (user.status ?? 'active') == 'active' ? 'selected' : '' }}>Ativo</option>
+                    <option value="inactive" {{ (user.status ?? '') == 'inactive' ? 'selected' : '' }}>Inativo</option>
+                </select>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="form-row">
+            <label>Senha {% if user %}(deixe em branco para manter){% endif %}</label>
+            <input type="password" name="password" {{ user ? '' : 'required' }} minlength="6">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a href="{{ base_url('/admin/usuarios') }}" class="btn">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

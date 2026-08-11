@@ -12,6 +12,11 @@ final class OrderRepository
     {
     }
 
+    public function countCreatedToday(): int
+    {
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM orders WHERE DATE(created_at) = CURDATE()')->fetchColumn();
+    }
+
     public function create(array $data): int
     {
         $stmt = $this->pdo->prepare(
@@ -109,5 +114,48 @@ final class OrderRepository
     {
         $stmt = $this->pdo->prepare('UPDATE orders SET status = :status WHERE id = :id');
         $stmt->execute(['id' => $id, 'status' => $status]);
+    }
+
+    public function findBetween(string $fromDate, string $toDate): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM orders WHERE DATE(created_at) BETWEEN :from AND :to ORDER BY created_at DESC'
+        );
+        $stmt->execute(['from' => $fromDate, 'to' => $toDate]);
+
+        return $stmt->fetchAll();
+    }
+
+    public function salesTotalsByDay(string $fromDate, string $toDate): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT DATE(created_at) AS day, COUNT(*) AS orders_count, SUM(total) AS total
+             FROM orders
+             WHERE DATE(created_at) BETWEEN :from AND :to AND status != 'cancelled'
+             GROUP BY DATE(created_at)
+             ORDER BY day ASC"
+        );
+        $stmt->execute(['from' => $fromDate, 'to' => $toDate]);
+
+        return $stmt->fetchAll();
+    }
+
+    public function topProducts(string $fromDate, string $toDate, int $limit = 10): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT oi.product_name_snapshot AS name, SUM(oi.quantity) AS quantity, SUM(oi.subtotal) AS total
+             FROM order_items oi
+             JOIN orders o ON o.id = oi.order_id
+             WHERE DATE(o.created_at) BETWEEN :from AND :to AND o.status != 'cancelled'
+             GROUP BY oi.product_name_snapshot
+             ORDER BY quantity DESC
+             LIMIT :limit"
+        );
+        $stmt->bindValue(':from', $fromDate);
+        $stmt->bindValue(':to', $toDate);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
     }
 }

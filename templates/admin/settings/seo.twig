@@ -1,0 +1,42 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}SEO{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>SEO</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<div class="card">
+    <form method="post" action="{{ base_url('/admin/configuracoes/seo') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row">
+            <label>Título padrão (SEO)</label>
+            <input type="text" name="seo_title" value="{{ seoTitle }}">
+        </div>
+        <div class="form-row">
+            <label>Meta description padrão</label>
+            <textarea name="seo_meta_description" rows="3">{{ seoDescription }}</textarea>
+        </div>
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Google Analytics ID (opcional)</label>
+                <input type="text" name="google_analytics_id" value="{{ googleAnalytics }}" placeholder="G-XXXXXXXXXX">
+            </div>
+            <div class="form-row">
+                <label>Google Search Console (opcional)</label>
+                <input type="text" name="google_search_console" value="{{ googleSearchConsole }}" placeholder="código de verificação">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0;">Links úteis</h2>
+    <p><a href="{{ base_url('/sitemap.xml') }}" target="_blank">/sitemap.xml</a></p>
+    <p><a href="{{ base_url('/robots.txt') }}" target="_blank">/robots.txt</a></p>
+</div>
+{% endblock %}

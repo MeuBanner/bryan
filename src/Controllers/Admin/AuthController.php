@@ -57,6 +57,7 @@ final class AuthController
         session_regenerate_id(true);
         $_SESSION['admin_user_id'] = (int) $admin['id'];
         $_SESSION['admin_user_name'] = $admin['name'];
+        $_SESSION['admin_role'] = $admin['role'];
 
         return $response->withHeader('Location', base_url('/admin'))->withStatus(302);
     }
@@ -66,7 +67,7 @@ final class AuthController
         if (session_status() !== PHP_SESSION_ACTIVE) {
             session_start();
         }
-        unset($_SESSION['admin_user_id'], $_SESSION['admin_user_name']);
+        unset($_SESSION['admin_user_id'], $_SESSION['admin_user_name'], $_SESSION['admin_role']);
 
         return $response->withHeader('Location', base_url('/admin/login'))->withStatus(302);
     }

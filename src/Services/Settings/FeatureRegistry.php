@@ -68,6 +68,12 @@ final class FeatureRegistry
                 'description' => 'Reservado para pagamento direto no site, sem sair para o WhatsApp.',
                 'config_path' => null,
             ],
+            [
+                'key' => 'popups_enabled',
+                'name' => 'Popup de ofertas',
+                'description' => 'Exibe um popup administrável no site (imagem, texto e botão), com atraso e limite de exibição configuráveis.',
+                'config_path' => '/admin/popups',
+            ],
         ];
     }
 

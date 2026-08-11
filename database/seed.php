@@ -42,6 +42,7 @@ $settings = [
     ['whatsapp_recovery_enabled', false, 'boolean', 'Recuperacao de carrinho via WhatsApp'],
     ['email_recovery_enabled', false, 'boolean', 'Recuperacao de carrinho via e-mail'],
     ['online_checkout_enabled', false, 'boolean', 'Checkout online (pagamento direto no site)'],
+    ['popups_enabled', false, 'boolean', 'Popup de ofertas no site'],
 
     // Configuracao geral do checkout
     ['checkout_mode', 'whatsapp', 'string', 'Modo de finalizacao: whatsapp, whatsapp_payment ou online'],
@@ -55,6 +56,28 @@ $settings = [
     // Dados da loja / WhatsApp
     ['store_name', 'Loja de Facas', 'string', 'Nome da loja exibido no site e nas mensagens'],
     ['whatsapp_number', '5599999999999', 'string', 'Numero de WhatsApp da loja (com DDI e DDD, apenas digitos)'],
+    ['whatsapp_default_message', 'Olá! Gostaria de obter informações sobre os produtos.', 'string', 'Mensagem padrao do botao flutuante de WhatsApp'],
+    ['store_email', '', 'string', 'E-mail de contato da loja'],
+    ['store_phone', '', 'string', 'Telefone da loja'],
+    ['store_address', '', 'string', 'Endereco da loja'],
+    ['store_instagram', '', 'string', 'Link do Instagram'],
+    ['store_facebook', '', 'string', 'Link do Facebook'],
+    ['store_logo', '', 'string', 'Caminho do logo da loja'],
+    ['store_favicon', '', 'string', 'Caminho do favicon da loja'],
+
+    // Aparencia
+    ['color_primary', '#a9762c', 'string', 'Cor de destaque principal do site'],
+    ['color_secondary', '#24231f', 'string', 'Cor secundaria (texto/tema)'],
+
+    // SEO
+    ['seo_title', 'Loja de Facas - facas profissionais e artesanais', 'string', 'Titulo padrao para SEO'],
+    ['seo_meta_description', 'Facas de cozinha, esportivas, para churrasco e artesanais. Compre pelo WhatsApp.', 'string', 'Meta description padrao'],
+    ['google_analytics_id', '', 'string', 'ID do Google Analytics (opcional)'],
+    ['google_search_console', '', 'string', 'Codigo de verificacao do Google Search Console (opcional)'],
+
+    // Funcionamento
+    ['store_open', true, 'boolean', 'Loja aberta para vendas'],
+    ['maintenance_message', 'Estamos em manutenção. Voltamos em breve!', 'string', 'Mensagem exibida quando a loja estiver fechada'],
 
     // E-mail (SMTP) - preparado, nao enviado nesta versao
     ['smtp_host', '', 'string', 'Servidor SMTP para recuperacao por e-mail'],

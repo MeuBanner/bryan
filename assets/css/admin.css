@@ -110,3 +110,33 @@ table.data-table tr:last-child td { border-bottom: none; }
 .login-box h1 { text-align: center; margin-bottom: 20px; font-size: 1.3rem; }
 
 .thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; background: #eee; }
+
+/* Tabs (CSS-only, sem JS) */
+.tabs-input { position: absolute; opacity: 0; pointer-events: none; }
+.tabs-nav { display: flex; gap: 4px; border-bottom: 1px solid var(--a-border); margin-bottom: 20px; flex-wrap: wrap; }
+.tabs-nav label { padding: 10px 16px; cursor: pointer; font-size: .88rem; color: var(--a-text-muted); border-bottom: 2px solid transparent; }
+.tab-panel { display: none; }
+#tab-geral:checked ~ .tabs-nav label[for="tab-geral"],
+#tab-precos:checked ~ .tabs-nav label[for="tab-precos"],
+#tab-estoque:checked ~ .tabs-nav label[for="tab-estoque"],
+#tab-frete:checked ~ .tabs-nav label[for="tab-frete"],
+#tab-descricao:checked ~ .tabs-nav label[for="tab-descricao"],
+#tab-fotos:checked ~ .tabs-nav label[for="tab-fotos"] {
+  color: var(--a-accent);
+  border-bottom-color: var(--a-accent);
+  font-weight: 600;
+}
+#tab-geral:checked ~ .tab-panels #panel-geral,
+#tab-precos:checked ~ .tab-panels #panel-precos,
+#tab-estoque:checked ~ .tab-panels #panel-estoque,
+#tab-frete:checked ~ .tab-panels #panel-frete,
+#tab-descricao:checked ~ .tab-panels #panel-descricao,
+#tab-fotos:checked ~ .tab-panels #panel-fotos {
+  display: block;
+}
+
+.image-manager { display: flex; gap: 14px; flex-wrap: wrap; }
+.image-manager .image-card { text-align: center; border: 1px solid var(--a-border); border-radius: var(--radius); padding: 8px; width: 110px; }
+.image-manager img { width: 90px; height: 90px; object-fit: cover; border-radius: 6px; }
+.image-manager .primary-badge { display: block; font-size: .7rem; color: var(--a-accent); font-weight: 600; margin: 4px 0; }
+.image-manager .image-actions { display: flex; gap: 4px; justify-content: center; margin-top: 4px; }

@@ -1,0 +1,94 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Estoque{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Estoque</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<div class="stat-grid">
+    <div class="stat-card"><div class="value">{{ lowStock|length }}</div><div class="label">Estoque baixo</div></div>
+    <div class="stat-card"><div class="value">{{ outOfStock|length }}</div><div class="label">Sem estoque</div></div>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0;">Registrar movimentação</h2>
+    <form method="post" action="{{ base_url('/admin/estoque/ajustar') }}" class="form-grid" style="align-items:flex-end;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row">
+            <label>Produto</label>
+            <select name="product_id" required>
+                {% for p in products %}
+                    <option value="{{ p.id }}">{{ p.name }} (atual: {{ p.stock_quantity }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-row">
+            <label>Tipo</label>
+            <select name="type">
+                <option value="entrada">Entrada</option>
+                <option value="saida">Saída</option>
+                <option value="ajuste">Ajuste (define o valor exato)</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label>Quantidade</label>
+            <input type="number" name="quantity" min="1" required>
+        </div>
+        <div class="form-row">
+            <label>Observação</label>
+            <input type="text" name="note">
+        </div>
+        <div class="form-row">
+            <button type="submit" class="btn btn-primary">Registrar</button>
+        </div>
+    </form>
+</div>
+
+{% if lowStock %}
+<div class="card">
+    <h2 style="margin-top:0;">Estoque baixo</h2>
+    <table class="data-table">
+        <thead><tr><th>Produto</th><th>Categoria</th><th>Estoque</th><th>Mínimo</th></tr></thead>
+        <tbody>
+        {% for p in lowStock %}
+            <tr><td>{{ p.name }}</td><td>{{ p.category_name ?: '—' }}</td><td>{{ p.stock_quantity }}</td><td>{{ p.min_stock }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2 style="margin-top:0;">Histórico de movimentações</h2>
+    <table class="data-table">
+        <thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Qtd.</th><th>Antes</th><th>Depois</th><th>Usuário</th><th>Obs.</th></tr></thead>
+        <tbody>
+        {% for m in result.items %}
+            <tr>
+                <td>{{ m.created_at }}</td>
+                <td>{{ m.product_name }}</td>
+                <td>{{ m.type }}</td>
+                <td>{{ m.quantity }}</td>
+                <td>{{ m.stock_before }}</td>
+                <td>{{ m.stock_after }}</td>
+                <td>{{ m.admin_name ?: 'Sistema' }}</td>
+                <td>{{ m.note }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="8">Nenhuma movimentação registrada.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% if result.pages > 1 %}
+    <div style="margin-top:16px;">
+        {% for p in 1..result.pages %}
+            <a href="{{ base_url('/admin/estoque') }}?page={{ p }}" class="btn btn-sm {{ p == result.page ? 'btn-primary' : '' }}">{{ p }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Relatórios{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Relatórios</h1></div>
+
+<div class="card">
+    <form method="get" action="{{ base_url('/admin/relatorios') }}" class="form-grid" style="align-items:flex-end;">
+        <div class="form-row">
+            <label>Período</label>
+            <select name="period" onchange="this.form.submit()">
+                <option value="today" {{ preset == 'today' ? 'selected' : '' }}>Hoje</option>
+                <option value="last7" {{ preset == 'last7' ? 'selected' : '' }}>Últimos 7 dias</option>
+                <option value="month" {{ preset == 'month' ? 'selected' : '' }}>Este mês</option>
+                <option value="last_month" {{ preset == 'last_month' ? 'selected' : '' }}>Mês anterior</option>
+                <option value="custom" {{ preset == 'custom' ? 'selected' : '' }}>Personalizado</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label>De</label>
+            <input type="date" name="from" value="{{ from }}">
+        </div>
+        <div class="form-row">
+            <label>Até</label>
+            <input type="date" name="to" value="{{ to }}">
+        </div>
+        <div class="form-row">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+        </div>
+    </form>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card"><div class="value">{{ salesOrders|length }}</div><div class="label">Pedidos no período</div></div>
+    <div class="stat-card"><div class="value">{{ salesTotal|money }}</div><div class="label">Faturamento no período</div></div>
+    <div class="stat-card"><div class="value">{{ cashTotals.income|money }}</div><div class="label">Entradas (financeiro)</div></div>
+    <div class="stat-card"><div class="value">{{ cashTotals.expense|money }}</div><div class="label">Saídas (financeiro)</div></div>
+</div>
+
+<div class="card">
+    <div class="admin-topbar" style="margin-bottom:10px;">
+        <h2 style="margin:0;">Vendas</h2>
+        <a class="btn btn-sm" href="{{ base_url('/admin/relatorios/exportar') }}?tipo=vendas&period={{ preset }}&from={{ from }}&to={{ to }}"><i class="fa-solid fa-file-csv"></i> Exportar CSV</a>
+    </div>
+    <table class="data-table">
+        <thead><tr><th>Número</th><th>Data</th><th>Cliente</th><th>Status</th><th>Total</th></tr></thead>
+        <tbody>
+        {% for o in salesOrders %}
+            <tr>
+                <td>{{ o.order_number }}</td>
+                <td>{{ o.created_at }}</td>
+                <td>{{ o.customer_name ?: '—' }}</td>
+                <td>{{ o.status }}</td>
+                <td>{{ o.total|money }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5">Nenhum pedido no período.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0;">Produtos mais vendidos no período</h2>
+    <table class="data-table">
+        <thead><tr><th>Produto</th><th>Quantidade</th><th>Total</th></tr></thead>
+        <tbody>
+        {% for p in topProducts %}
+            <tr><td>{{ p.name }}</td><td>{{ p.quantity }}</td><td>{{ p.total|money }}</td></tr>
+        {% else %}
+            <tr><td colspan="3">Sem vendas no período.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <div class="admin-topbar" style="margin-bottom:10px;">
+        <h2 style="margin:0;">Estoque</h2>
+        <a class="btn btn-sm" href="{{ base_url('/admin/relatorios/exportar') }}?tipo=estoque"><i class="fa-solid fa-file-csv"></i> Exportar CSV</a>
+    </div>
+    <p>{{ lowStock|length }} produto(s) com estoque baixo · {{ outOfStock|length }} produto(s) sem estoque.</p>
+</div>
+
+<div class="card">
+    <div class="admin-topbar" style="margin-bottom:10px;">
+        <h2 style="margin:0;">Financeiro</h2>
+        <a class="btn btn-sm" href="{{ base_url('/admin/relatorios/exportar') }}?tipo=financeiro"><i class="fa-solid fa-file-csv"></i> Exportar CSV</a>
+    </div>
+    <p>Saldo no período: {{ cashTotals.balance|money }}</p>
+</div>
+{% endblock %}

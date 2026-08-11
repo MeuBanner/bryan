@@ -1,0 +1,75 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}{{ popup ? 'Editar popup' : 'Novo popup' }}{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>{{ popup ? 'Editar popup' : 'Novo popup' }}</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<div class="card">
+    <form method="post" enctype="multipart/form-data"
+          action="{{ popup ? base_url('/admin/popups/' ~ popup.id) : base_url('/admin/popups') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-row">
+            <label>Título</label>
+            <input type="text" name="title" value="{{ popup.title ?? '' }}">
+        </div>
+        <div class="form-row">
+            <label>Texto</label>
+            <textarea name="text" rows="3">{{ popup.text ?? '' }}</textarea>
+        </div>
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Texto do botão</label>
+                <input type="text" name="button_text" value="{{ popup.button_text ?? '' }}">
+            </div>
+            <div class="form-row">
+                <label>Link do botão</label>
+                <input type="text" name="button_link" value="{{ popup.button_link ?? '' }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <label>Imagem (opcional) {% if popup.image %}<img src="{{ base_url(popup.image) }}" class="thumb">{% endif %}</label>
+            <input type="file" name="image" accept="image/*">
+        </div>
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Status</label>
+                <select name="status">
+                    <option value="active" {{ (popup.status ?? 'active') == 'active' ? 'selected' : '' }}>Ativo</option>
+                    <option value="inactive" {{ (popup.status ?? '') == 'inactive' ? 'selected' : '' }}>Inativo</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label>Atraso para exibir (segundos)</label>
+                <input type="number" name="delay_seconds" value="{{ popup.delay_seconds ?? 3 }}">
+            </div>
+            <div class="form-row">
+                <label>Reexibir após (horas)</label>
+                <input type="number" name="reshow_after_hours" value="{{ popup.reshow_after_hours ?? 24 }}">
+            </div>
+            <div class="form-row">
+                <label><input type="checkbox" name="once_per_session" value="1" {{ (popup.once_per_session ?? true) ? 'checked' : '' }}> Exibir só uma vez por sessão</label>
+            </div>
+        </div>
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Início (opcional)</label>
+                <input type="datetime-local" name="starts_at" value="{{ popup.starts_at ?? '' }}">
+            </div>
+            <div class="form-row">
+                <label>Fim (opcional)</label>
+                <input type="datetime-local" name="ends_at" value="{{ popup.ends_at ?? '' }}">
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a href="{{ base_url('/admin/popups') }}" class="btn">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
