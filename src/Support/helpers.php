@@ -59,6 +59,68 @@ if (!function_exists('base_url')) {
     }
 }
 
+if (!function_exists('footer_categories')) {
+    function footer_categories(int $limit = 6): array
+    {
+        $categories = App::container()->get(\App\Repositories\CategoryRepository::class)->all(onlyActive: true);
+
+        return array_slice($categories, 0, $limit);
+    }
+}
+
+if (!function_exists('active_popup')) {
+    function active_popup(): ?array
+    {
+        return App::container()->get(\App\Repositories\PopupRepository::class)->currentActive();
+    }
+}
+
+if (!function_exists('product_is_new')) {
+    function product_is_new(array $product, int $days = 14): bool
+    {
+        if (empty($product['created_at'])) {
+            return false;
+        }
+
+        return (new DateTimeImmutable($product['created_at'])) >= (new DateTimeImmutable("-{$days} days"));
+    }
+}
+
+if (!function_exists('product_is_low_stock')) {
+    function product_is_low_stock(array $product): bool
+    {
+        if (empty($product['manage_stock'])) {
+            return false;
+        }
+
+        $stock = (int) ($product['stock_quantity'] ?? 0);
+        $min = (int) ($product['min_stock'] ?? 0);
+
+        return $stock > 0 && $stock <= max(1, $min);
+    }
+}
+
+if (!function_exists('product_is_on_offer')) {
+    function product_is_on_offer(array $product): bool
+    {
+        if (empty($product['is_offer']) || $product['promo_price'] === null) {
+            return false;
+        }
+
+        $now = new DateTimeImmutable();
+
+        if (!empty($product['offer_starts_at']) && $now < new DateTimeImmutable($product['offer_starts_at'])) {
+            return false;
+        }
+
+        if (!empty($product['offer_ends_at']) && $now > new DateTimeImmutable($product['offer_ends_at'])) {
+            return false;
+        }
+
+        return true;
+    }
+}
+
 if (!function_exists('order_number_generate')) {
     function order_number_generate(int $sequenceToday = 0): string
     {

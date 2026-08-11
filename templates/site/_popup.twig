@@ -1,0 +1,15 @@
+{% set popup = active_popup() %}
+{% if popup %}
+<div class="popup-overlay" id="site-popup" data-popup-id="{{ popup.id }}" data-delay="{{ popup.delay_seconds }}"
+     data-once="{{ popup.once_per_session ? '1' : '0' }}" data-reshow="{{ popup.reshow_after_hours }}">
+    <div class="popup-box">
+        <button type="button" class="popup-close" id="popup-close" aria-label="Fechar">&times;</button>
+        {% if popup.image %}<img src="{{ base_url(popup.image) }}" alt="{{ popup.title }}">{% endif %}
+        {% if popup.title %}<h3>{{ popup.title }}</h3>{% endif %}
+        {% if popup.text %}<p>{{ popup.text }}</p>{% endif %}
+        {% if popup.button_text and popup.button_link %}
+            <a href="{{ popup.button_link starts with 'http' ? popup.button_link : base_url(popup.button_link) }}" class="btn btn-primary">{{ popup.button_text }}</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}

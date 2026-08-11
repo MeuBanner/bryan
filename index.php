@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\Support\App as AppRegistry;
 use DI\ContainerBuilder;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Exception\HttpNotFoundException;
 use Slim\Factory\AppFactory;
 use Slim\Views\TwigMiddleware;
 use Slim\Views\Twig as SlimTwig;
@@ -41,6 +44,22 @@ $app->addRoutingMiddleware();
 $app->add(TwigMiddleware::create($app, $container->get(SlimTwig::class)));
 
 $errorMiddleware = $app->addErrorMiddleware($appSettings['debug'], true, true);
+
+$errorMiddleware->setErrorHandler(
+    HttpNotFoundException::class,
+    function (Request $request, \Throwable $exception) use ($container): Response {
+        $view = $container->get(SlimTwig::class);
+        $response = new \Slim\Psr7\Response(404);
+
+        if (str_starts_with($request->getUri()->getPath(), '/admin')) {
+            $response->getBody()->write('Página não encontrada.');
+
+            return $response;
+        }
+
+        return $view->render($response, 'site/404.twig');
+    }
+);
 
 (require __DIR__ . '/routes/web.php')($app);
 (require __DIR__ . '/routes/admin.php')($app);

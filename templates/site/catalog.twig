@@ -4,6 +4,12 @@
 
 {% block content %}
 <div class="container">
+    {% include 'site/_breadcrumbs.twig' with {
+        items: currentCategory
+            ? [{'label': 'Loja', 'url': base_url('/loja')}, {'label': currentCategory.name, 'url': null}]
+            : [{'label': 'Loja', 'url': null}]
+    } %}
+
     <h1 class="section-title">{{ currentCategory ? currentCategory.name : 'Todos os produtos' }}</h1>
 
     <div class="categories-bar">
@@ -13,8 +19,34 @@
         {% endfor %}
     </div>
 
-    <form method="get" action="{{ base_url('/loja') }}" class="form-row" style="max-width:320px;">
-        <input type="text" name="q" placeholder="Buscar produto..." value="{{ search }}">
+    <form method="get" class="filters-bar">
+        <input type="text" name="q" placeholder="Buscar produto..." value="{{ filters.search }}">
+
+        {% if brands %}
+        <select name="marca">
+            <option value="">Todas as marcas</option>
+            {% for brand in brands %}
+                <option value="{{ brand }}" {{ filters.brand == brand ? 'selected' : '' }}>{{ brand }}</option>
+            {% endfor %}
+        </select>
+        {% endif %}
+
+        <input type="number" name="preco_min" placeholder="Preço mín." value="{{ filters.min_price }}" step="0.01" style="width:110px;">
+        <input type="number" name="preco_max" placeholder="Preço máx." value="{{ filters.max_price }}" step="0.01" style="width:110px;">
+
+        <label class="filter-check"><input type="checkbox" name="ofertas" value="1" {{ filters.only_offers ? 'checked' : '' }}> Ofertas</label>
+        <label class="filter-check"><input type="checkbox" name="destaques" value="1" {{ filters.only_featured ? 'checked' : '' }}> Destaques</label>
+        <label class="filter-check"><input type="checkbox" name="disponivel" value="1" {{ filters.only_available ? 'checked' : '' }}> Disponível</label>
+
+        <select name="ordenar">
+            <option value="recent" {{ filters.sort == 'recent' ? 'selected' : '' }}>Mais recentes</option>
+            <option value="price_asc" {{ filters.sort == 'price_asc' ? 'selected' : '' }}>Menor preço</option>
+            <option value="price_desc" {{ filters.sort == 'price_desc' ? 'selected' : '' }}>Maior preço</option>
+            <option value="name_asc" {{ filters.sort == 'name_asc' ? 'selected' : '' }}>Nome A-Z</option>
+            <option value="best_selling" {{ filters.sort == 'best_selling' ? 'selected' : '' }}>Mais vendidos</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">Filtrar</button>
     </form>
 
     {% if products %}

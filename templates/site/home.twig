@@ -1,6 +1,38 @@
 {% extends 'site/layout.twig' %}
 
 {% block content %}
+{% if banners %}
+<section class="hero-slider">
+    <div class="swiper" id="hero-swiper">
+        <div class="swiper-wrapper">
+            {% for banner in banners %}
+            <div class="swiper-slide">
+                <div class="hero-slide">
+                    <picture>
+                        {% if banner.image_mobile %}<source media="(max-width: 760px)" srcset="{{ base_url(banner.image_mobile) }}">{% endif %}
+                        <img src="{{ base_url(banner.image_desktop) }}" alt="{{ banner.title }}">
+                    </picture>
+                    {% if banner.title or banner.subtitle %}
+                    <div class="caption">
+                        {% if banner.title %}<h2>{{ banner.title }}</h2>{% endif %}
+                        {% if banner.subtitle %}<p>{{ banner.subtitle }}</p>{% endif %}
+                        {% if banner.button_text and banner.button_link %}
+                            <a href="{{ banner.button_link starts with 'http' ? banner.button_link : base_url(banner.button_link) }}" class="btn btn-primary">{{ banner.button_text }}</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="swiper-pagination"></div>
+        {% if banners|length > 1 %}
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-button-next"></div>
+        {% endif %}
+    </div>
+</section>
+{% else %}
 <section class="hero">
     <div class="container">
         <h1>{{ setting('store_name', 'Loja de Facas') }}</h1>
@@ -8,6 +40,7 @@
         <a href="{{ base_url('/loja') }}" class="btn btn-primary">Ver catálogo</a>
     </div>
 </section>
+{% endif %}
 
 <div class="container">
     {% if categories %}
@@ -18,8 +51,25 @@
     </div>
     {% endif %}
 
-    <h2 class="section-title">Produtos</h2>
+    {% if offers %}
+        <h2 class="section-title">Ofertas <a href="{{ base_url('/ofertas') }}" style="font-size:.85rem; margin-left:10px;">ver todas</a></h2>
+        <div class="grid-products">
+            {% for product in offers %}
+                {% include 'site/_product_card.twig' %}
+            {% endfor %}
+        </div>
+    {% endif %}
 
+    {% if featured %}
+        <h2 class="section-title">Destaques</h2>
+        <div class="grid-products">
+            {% for product in featured %}
+                {% include 'site/_product_card.twig' %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <h2 class="section-title" id="sobre">Produtos</h2>
     {% if products %}
     <div class="grid-products">
         {% for product in products %}
@@ -30,4 +80,19 @@
         <div class="empty-state">Nenhum produto cadastrado ainda.</div>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+{% if banners %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+new Swiper('#hero-swiper', {
+    loop: {{ banners|length > 1 ? 'true' : 'false' }},
+    autoplay: { delay: 5000, disableOnInteraction: false },
+    pagination: { el: '.swiper-pagination', clickable: true },
+    navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+});
+</script>
+{% endif %}
 {% endblock %}

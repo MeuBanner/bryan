@@ -49,6 +49,11 @@ return [
         $env->addFunction(new TwigFunction('admin_can', 'admin_can'));
         $env->addFunction(new TwigFunction('admin_role', 'admin_role'));
         $env->addFunction(new TwigFunction('role_label', 'role_label'));
+        $env->addFunction(new TwigFunction('product_is_new', 'product_is_new'));
+        $env->addFunction(new TwigFunction('product_is_low_stock', 'product_is_low_stock'));
+        $env->addFunction(new TwigFunction('product_is_on_offer', 'product_is_on_offer'));
+        $env->addFunction(new TwigFunction('footer_categories', 'footer_categories'));
+        $env->addFunction(new TwigFunction('active_popup', 'active_popup'));
         $env->addFilter(new TwigFilter('money', 'money'));
 
         return $twig;

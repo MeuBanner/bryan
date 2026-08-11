@@ -34,6 +34,7 @@ final class ProductController
             'product' => $product,
             'category' => $category,
             'images' => $images,
+            'related' => $this->products->relatedTo($product),
         ]);
     }
 }

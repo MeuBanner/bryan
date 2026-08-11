@@ -6,28 +6,37 @@ use App\Controllers\Site\CartController;
 use App\Controllers\Site\CatalogController;
 use App\Controllers\Site\CheckoutController;
 use App\Controllers\Site\HomeController;
+use App\Controllers\Site\OfferController;
 use App\Controllers\Site\OrderStatusController;
 use App\Controllers\Site\ProductController;
+use App\Controllers\Site\SeoController;
 use App\Middleware\FeatureGateMiddleware;
+use App\Middleware\MaintenanceModeMiddleware;
 use Slim\App;
 
 return function (App $app) {
-    $app->get('/', HomeController::class);
-    $app->get('/loja', CatalogController::class . ':shop');
-    $app->get('/categoria/{slug}', CatalogController::class . ':category');
-    $app->get('/produto/{slug}', ProductController::class);
+    $app->get('/sitemap.xml', SeoController::class . ':sitemap');
+    $app->get('/robots.txt', SeoController::class . ':robots');
 
-    $app->get('/carrinho', CartController::class . ':index');
-    $app->post('/carrinho/itens', CartController::class . ':addItem');
-    $app->post('/carrinho/itens/{id}/atualizar', CartController::class . ':updateItem');
-    $app->post('/carrinho/itens/{id}/remover', CartController::class . ':removeItem');
-    $app->post('/carrinho/cupom', CartController::class . ':applyCoupon')
-        ->add(new FeatureGateMiddleware('coupon_enabled'));
-    $app->post('/carrinho/cupom/remover', CartController::class . ':removeCoupon')
-        ->add(new FeatureGateMiddleware('coupon_enabled'));
+    $app->group('', function ($group) {
+        $group->get('/', HomeController::class);
+        $group->get('/loja', CatalogController::class . ':shop');
+        $group->get('/categoria/{slug}', CatalogController::class . ':category');
+        $group->get('/ofertas', OfferController::class);
+        $group->get('/produto/{slug}', ProductController::class);
 
-    $app->get('/finalizar-pedido', CheckoutController::class . ':show');
-    $app->post('/finalizar-pedido', CheckoutController::class . ':submit');
+        $group->get('/carrinho', CartController::class . ':index');
+        $group->post('/carrinho/itens', CartController::class . ':addItem');
+        $group->post('/carrinho/itens/{id}/atualizar', CartController::class . ':updateItem');
+        $group->post('/carrinho/itens/{id}/remover', CartController::class . ':removeItem');
+        $group->post('/carrinho/cupom', CartController::class . ':applyCoupon')
+            ->add(new FeatureGateMiddleware('coupon_enabled'));
+        $group->post('/carrinho/cupom/remover', CartController::class . ':removeCoupon')
+            ->add(new FeatureGateMiddleware('coupon_enabled'));
 
-    $app->get('/pedido/{numero}', OrderStatusController::class);
+        $group->get('/finalizar-pedido', CheckoutController::class . ':show');
+        $group->post('/finalizar-pedido', CheckoutController::class . ':submit');
+
+        $group->get('/pedido/{numero}', OrderStatusController::class);
+    })->add(new MaintenanceModeMiddleware());
 };

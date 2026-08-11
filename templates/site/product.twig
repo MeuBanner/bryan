@@ -1,9 +1,37 @@
 {% extends 'site/layout.twig' %}
 
 {% block title %}{{ product.name }} — {{ setting('store_name', 'Loja de Facas') }}{% endblock %}
+{% block meta_description %}{{ product.short_description ?: (product.description|striptags|slice(0, 160)) }}{% endblock %}
+
+{% block head %}
+{% if images and images|length > 0 %}<meta property="og:image" content="{{ base_url(images[0].path) }}">{% endif %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": {{ product.name|json_encode|raw }},
+    "description": {{ (product.short_description ?: product.description)|default('')|striptags|json_encode|raw }},
+    "sku": {{ (product.sku ?: '')|json_encode|raw }},
+    "brand": {{ (product.brand ?: '')|json_encode|raw }},
+    {% if images and images|length > 0 %}"image": {{ base_url(images[0].path)|json_encode|raw }},{% endif %}
+    "offers": {
+        "@type": "Offer",
+        "priceCurrency": "BRL",
+        "price": {{ (product.promo_price ?: product.price) }},
+        "availability": {{ (product.manage_stock and product.stock_quantity < 1) ? '"https://schema.org/OutOfStock"'|raw : '"https://schema.org/InStock"'|raw }}
+    }
+}
+</script>
+{% endblock %}
 
 {% block content %}
 <div class="container">
+    {% include 'site/_breadcrumbs.twig' with {
+        items: category
+            ? [{'label': 'Loja', 'url': base_url('/loja')}, {'label': category.name, 'url': base_url('/categoria/' ~ category.slug)}, {'label': product.name, 'url': null}]
+            : [{'label': 'Loja', 'url': base_url('/loja')}, {'label': product.name, 'url': null}]
+    } %}
+
     <div class="product-detail">
         <div>
             <div class="gallery-main" id="gallery-main">
@@ -26,20 +54,30 @@
         <div>
             {% if category %}<a href="{{ base_url('/categoria/' ~ category.slug) }}" class="chip">{{ category.name }}</a>{% endif %}
             <h1>{{ product.name }}</h1>
+            {% if product.brand or product.model %}
+                <p class="hint" style="color:var(--color-text-muted);">{{ product.brand }}{% if product.brand and product.model %} · {% endif %}{{ product.model }}</p>
+            {% endif %}
 
             {% if product.promo_price %}
-                <p><span class="price-old">{{ product.price|money }}</span> <span class="price">{{ product.promo_price|money }}</span></p>
+                <p><span class="price-old">{{ product.price|money }}</span> <span class="price">{{ product.promo_price|money }}</span>
+                    <span class="hint">economia de {{ (product.price - product.promo_price)|money }}</span></p>
             {% else %}
                 <p class="price">{{ product.price|money }}</p>
             {% endif %}
 
-            {% if product.description %}
-                <p>{{ product.description }}</p>
+            {% if product.manage_stock %}
+                {% if product.stock_quantity < 1 %}
+                    <p class="alert alert-error">Produto esgotado no momento.</p>
+                {% elseif product_is_low_stock(product) %}
+                    <p class="alert alert-error">Últimas {{ product.stock_quantity }} unidades!</p>
+                {% else %}
+                    <p style="color:var(--color-success);"><i class="fa-solid fa-check"></i> Em estoque</p>
+                {% endif %}
             {% endif %}
 
-            {% if product.manage_stock and product.stock_quantity < 1 %}
-                <p class="alert alert-error">Produto esgotado no momento.</p>
-            {% else %}
+            {% if product.short_description %}<p>{{ product.short_description }}</p>{% endif %}
+
+            {% if not (product.manage_stock and product.stock_quantity < 1) %}
                 <form class="js-add-to-cart-form">
                     <input type="hidden" name="product_id" value="{{ product.id }}">
                     <div class="form-row" style="max-width:120px;">
@@ -47,10 +85,40 @@
                         <input type="number" name="quantity" value="1" min="1" {% if product.manage_stock %}max="{{ product.stock_quantity }}"{% endif %}>
                     </div>
                     <button type="submit" class="btn btn-primary"><i class="fa-solid fa-cart-plus"></i> Adicionar ao carrinho</button>
+                    {% if setting('whatsapp_number', '') %}
+                        <a class="btn" target="_blank" rel="noopener"
+                           href="https://wa.me/{{ setting('whatsapp_number', '') }}?text={{ ('Olá! Tenho interesse no produto: ' ~ product.name)|url_encode }}">
+                            <i class="fa-brands fa-whatsapp"></i> Comprar pelo WhatsApp
+                        </a>
+                    {% endif %}
                 </form>
+            {% endif %}
+
+            {% if product.description %}
+                <h3 style="margin-top:24px;">Descrição</h3>
+                <p>{{ product.description }}</p>
+            {% endif %}
+
+            {% if product.material or product.weight or product.length %}
+            <h3>Especificações</h3>
+            <ul>
+                {% if product.material %}<li>Material: {{ product.material }}</li>{% endif %}
+                {% if product.weight %}<li>Peso: {{ product.weight }} kg</li>{% endif %}
+                {% if product.length %}<li>Comprimento: {{ product.length }} cm</li>{% endif %}
+                {% if product.sku %}<li>SKU: {{ product.sku }}</li>{% endif %}
+            </ul>
             {% endif %}
         </div>
     </div>
+
+    {% if related %}
+    <h2 class="section-title">Produtos relacionados</h2>
+    <div class="grid-products">
+        {% for product in related %}
+            {% include 'site/_product_card.twig' %}
+        {% endfor %}
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
 

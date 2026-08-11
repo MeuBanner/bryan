@@ -5,8 +5,14 @@
         {% else %}
             <i class="fa-solid fa-image"></i>
         {% endif %}
+        <div class="card-badges">
+            {% if product_is_on_offer(product) %}<span class="badge-tag badge-offer">Oferta</span>{% endif %}
+            {% if product_is_new(product) %}<span class="badge-tag badge-new">Novo</span>{% endif %}
+            {% if product_is_low_stock(product) %}<span class="badge-tag badge-low">Últimas unidades</span>{% endif %}
+        </div>
     </a>
     <div class="card-body">
+        {% if product.category_name %}<span class="card-category">{{ product.category_name }}</span>{% endif %}
         <a href="{{ base_url('/produto/' ~ product.slug) }}"><h3>{{ product.name }}</h3></a>
         <div>
             {% if product.promo_price %}
@@ -16,8 +22,12 @@
                 <span class="price">{{ product.price|money }}</span>
             {% endif %}
         </div>
-        <button type="button" class="btn btn-primary btn-block js-add-to-cart" data-product-id="{{ product.id }}">
-            Adicionar ao carrinho
-        </button>
+        {% if product.manage_stock and product.stock_quantity < 1 %}
+            <button type="button" class="btn btn-block" disabled>Esgotado</button>
+        {% else %}
+            <button type="button" class="btn btn-primary btn-block js-add-to-cart" data-product-id="{{ product.id }}">
+                <i class="fa-solid fa-cart-plus"></i> Adicionar ao carrinho
+            </button>
+        {% endif %}
     </div>
 </div>

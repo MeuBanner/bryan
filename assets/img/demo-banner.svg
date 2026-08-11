@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500">
+  <rect width="1600" height="500" fill="#24231f"/>
+  <rect width="1600" height="500" fill="url(#g)" opacity="0.5"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a9762c"/>
+      <stop offset="100%" stop-color="#24231f"/>
+    </linearGradient>
+  </defs>
+  <text x="80" y="260" font-family="Segoe UI, Arial, sans-serif" font-size="54" fill="#f7f6f3" font-weight="700">Coleção Demonstração</text>
+  <text x="80" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#e4e2da">Troque esta imagem pelo painel em Admin &gt; Banners</text>
+</svg>
