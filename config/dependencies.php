@@ -45,6 +45,7 @@ return [
         $env->addFunction(new TwigFunction('setting', 'setting'));
         $env->addFunction(new TwigFunction('base_url', 'base_url'));
         $env->addFunction(new TwigFunction('csrf_token', 'csrf_token'));
+        $env->addFunction(new TwigFunction('cart_count', 'cart_count'));
         $env->addFilter(new TwigFilter('money', 'money'));
 
         return $twig;

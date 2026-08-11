@@ -82,6 +82,26 @@ if (!function_exists('cart_token_generate')) {
     }
 }
 
+if (!function_exists('cart_count')) {
+    function cart_count(): int
+    {
+        $token = $_COOKIE['cart_token'] ?? null;
+
+        if (!$token) {
+            return 0;
+        }
+
+        $carts = App::container()->get(\App\Repositories\CartRepository::class);
+        $cart = $carts->findByToken($token);
+
+        if (!$cart) {
+            return 0;
+        }
+
+        return (int) array_sum(array_column($carts->items((int) $cart['id']), 'quantity'));
+    }
+}
+
 if (!function_exists('csrf_token')) {
     function csrf_token(): string
     {

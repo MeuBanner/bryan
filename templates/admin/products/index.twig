@@ -17,10 +17,15 @@
 </form>
 
 <table class="data-table">
-    <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th></th><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Status</th><th></th></tr></thead>
     <tbody>
     {% for product in result.items %}
         <tr>
+            <td>
+                {% if product.primary_image %}
+                    <img src="{{ base_url(product.primary_image) }}" class="thumb">
+                {% endif %}
+            </td>
             <td>{{ product.name }}</td>
             <td>{{ product.category_name ?: '—' }}</td>
             <td>{{ product.price|money }}</td>
@@ -35,7 +40,7 @@
             </td>
         </tr>
     {% else %}
-        <tr><td colspan="6">Nenhum produto encontrado.</td></tr>
+        <tr><td colspan="7">Nenhum produto encontrado.</td></tr>
     {% endfor %}
     </tbody>
 </table>

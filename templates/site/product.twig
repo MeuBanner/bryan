@@ -5,11 +5,22 @@
 {% block content %}
 <div class="container">
     <div class="product-detail">
-        <div class="product-gallery">
-            {% if images and images|length > 0 %}
-                <img src="{{ base_url(images[0].path) }}" alt="{{ product.name }}">
-            {% else %}
-                Sem imagem
+        <div>
+            <div class="gallery-main" id="gallery-main">
+                {% if images and images|length > 0 %}
+                    <img src="{{ base_url(images[0].path) }}" alt="{{ product.name }}" id="gallery-main-img">
+                {% else %}
+                    <i class="fa-solid fa-image"></i>
+                {% endif %}
+            </div>
+            {% if images and images|length > 1 %}
+            <div class="gallery-thumbs">
+                {% for image in images %}
+                    <img src="{{ base_url(image.path) }}" alt="{{ product.name }}"
+                         class="js-gallery-thumb {{ loop.first ? 'active' : '' }}"
+                         data-full="{{ base_url(image.path) }}">
+                {% endfor %}
+            </div>
             {% endif %}
         </div>
         <div>
@@ -29,17 +40,29 @@
             {% if product.manage_stock and product.stock_quantity < 1 %}
                 <p class="alert alert-error">Produto esgotado no momento.</p>
             {% else %}
-                <form method="post" action="{{ base_url('/carrinho/itens') }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <form class="js-add-to-cart-form">
                     <input type="hidden" name="product_id" value="{{ product.id }}">
                     <div class="form-row" style="max-width:120px;">
                         <label>Quantidade</label>
                         <input type="number" name="quantity" value="1" min="1" {% if product.manage_stock %}max="{{ product.stock_quantity }}"{% endif %}>
                     </div>
-                    <button type="submit" class="btn btn-primary">Adicionar ao carrinho</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-cart-plus"></i> Adicionar ao carrinho</button>
                 </form>
             {% endif %}
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('click', function (event) {
+    var thumb = event.target.closest('.js-gallery-thumb');
+    if (!thumb) return;
+
+    document.querySelectorAll('.js-gallery-thumb').forEach(function (el) { el.classList.remove('active'); });
+    thumb.classList.add('active');
+    document.getElementById('gallery-main-img').src = thumb.dataset.full;
+});
+</script>
 {% endblock %}

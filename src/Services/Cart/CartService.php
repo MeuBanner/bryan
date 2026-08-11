@@ -200,6 +200,7 @@ final class CartService
                     'product_id' => (int) $item['product_id'],
                     'name' => $item['product_name_snapshot'],
                     'slug' => $item['product_slug'],
+                    'image' => $item['product_image'],
                     'price' => (float) $item['price_snapshot'],
                     'quantity' => (int) $item['quantity'],
                     'subtotal' => round((float) $item['price_snapshot'] * (int) $item['quantity'], 2),

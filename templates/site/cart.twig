@@ -18,7 +18,12 @@
             <tbody>
             {% for item in cart.items %}
                 <tr>
-                    <td><a href="{{ base_url('/produto/' ~ item.slug) }}">{{ item.name }}</a></td>
+                    <td>
+                        <a href="{{ base_url('/produto/' ~ item.slug) }}" style="display:flex; align-items:center;">
+                            {% if item.image %}<img src="{{ base_url(item.image) }}" class="cart-thumb">{% endif %}
+                            {{ item.name }}
+                        </a>
+                    </td>
                     <td>{{ item.price|money }}</td>
                     <td>
                         <form method="post" action="{{ base_url('/carrinho/itens/' ~ item.id ~ '/atualizar') }}" style="display:flex; gap:6px;">

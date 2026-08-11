@@ -45,7 +45,8 @@ final class CartRepository
         $stmt = $this->pdo->prepare(
             'SELECT ci.*, p.slug AS product_slug, p.status AS product_status,
                     p.stock_quantity AS product_stock, p.manage_stock AS product_manage_stock,
-                    p.price AS product_current_price, p.promo_price AS product_current_promo_price
+                    p.price AS product_current_price, p.promo_price AS product_current_promo_price,
+                    (SELECT pi.path FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1) AS product_image
              FROM cart_items ci
              JOIN products p ON p.id = ci.product_id
              WHERE ci.cart_id = :cart_id

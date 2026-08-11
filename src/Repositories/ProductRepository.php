@@ -27,7 +27,9 @@ final class ProductRepository
         $countStmt->execute($params);
         $total = (int) $countStmt->fetchColumn();
 
-        $sql = "SELECT p.*, c.name AS category_name FROM products p
+        $sql = "SELECT p.*, c.name AS category_name,
+                    (SELECT pi.path FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1) AS primary_image
+                FROM products p
                 LEFT JOIN categories c ON c.id = p.category_id
                 $where
                 ORDER BY p.created_at DESC
@@ -64,7 +66,9 @@ final class ProductRepository
             $params['search'] = "%$search%";
         }
 
-        $sql = 'SELECT * FROM products WHERE ' . implode(' AND ', $where) . ' ORDER BY created_at DESC';
+        $sql = 'SELECT p.*,
+                    (SELECT pi.path FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1) AS primary_image
+                FROM products p WHERE ' . implode(' AND ', $where) . ' ORDER BY p.created_at DESC';
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
 

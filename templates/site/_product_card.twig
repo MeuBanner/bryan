@@ -1,13 +1,13 @@
-<a class="card" href="{{ base_url('/produto/' ~ product.slug) }}">
-    <div class="card-media">
-        {% if product.image %}
-            <img src="{{ base_url(product.image) }}" alt="{{ product.name }}">
+<div class="card">
+    <a href="{{ base_url('/produto/' ~ product.slug) }}" class="card-media">
+        {% if product.primary_image %}
+            <img src="{{ base_url(product.primary_image) }}" alt="{{ product.name }}" loading="lazy">
         {% else %}
-            Sem imagem
+            <i class="fa-solid fa-image"></i>
         {% endif %}
-    </div>
+    </a>
     <div class="card-body">
-        <h3>{{ product.name }}</h3>
+        <a href="{{ base_url('/produto/' ~ product.slug) }}"><h3>{{ product.name }}</h3></a>
         <div>
             {% if product.promo_price %}
                 <span class="price-old">{{ product.price|money }}</span>
@@ -16,5 +16,8 @@
                 <span class="price">{{ product.price|money }}</span>
             {% endif %}
         </div>
+        <button type="button" class="btn btn-primary btn-block js-add-to-cart" data-product-id="{{ product.id }}">
+            Adicionar ao carrinho
+        </button>
     </div>
-</a>
+</div>
