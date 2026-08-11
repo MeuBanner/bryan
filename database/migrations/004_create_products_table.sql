@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS products (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    category_id INT UNSIGNED NULL,
+    name VARCHAR(190) NOT NULL,
+    slug VARCHAR(210) NOT NULL,
+    description TEXT NULL,
+    price DECIMAL(10,2) NOT NULL DEFAULT 0,
+    promo_price DECIMAL(10,2) NULL,
+    sku VARCHAR(80) NULL,
+    stock_quantity INT NOT NULL DEFAULT 0,
+    manage_stock TINYINT(1) NOT NULL DEFAULT 1,
+    status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+    weight DECIMAL(10,3) NULL COMMENT 'kg - reservado para calculo de frete',
+    height DECIMAL(10,2) NULL COMMENT 'cm - reservado para calculo de frete',
+    width DECIMAL(10,2) NULL COMMENT 'cm - reservado para calculo de frete',
+    length DECIMAL(10,2) NULL COMMENT 'cm - reservado para calculo de frete',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_products_slug (slug),
+    KEY idx_products_category (category_id),
+    CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
