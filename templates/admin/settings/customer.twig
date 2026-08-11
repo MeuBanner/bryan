@@ -18,7 +18,7 @@
 
 <div class="card">
     <p>Defina quais campos são obrigatórios antes do cliente finalizar o pedido pelo WhatsApp.</p>
-    <form method="post" action="{{ base_url('/admin/configuracoes/cliente') }}">
+    <form method="post" action="{{ base_url('/admin/configuracoes/cliente') }}" class="js-ajax-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-row"><label><input type="checkbox" name="field_name" value="1" {{ requiredFields.name ? 'checked' : '' }}> Nome obrigatório</label></div>
         <div class="form-row"><label><input type="checkbox" name="field_whatsapp" value="1" {{ requiredFields.whatsapp ? 'checked' : '' }}> WhatsApp obrigatório</label></div>

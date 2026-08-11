@@ -10,7 +10,7 @@
 {% endfor %}
 
 <div class="card">
-    <form method="post" action="{{ base_url('/admin/configuracoes/seo') }}">
+    <form method="post" action="{{ base_url('/admin/configuracoes/seo') }}" class="js-ajax-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-row">
             <label>Título padrão (SEO)</label>

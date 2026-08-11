@@ -11,7 +11,7 @@
 
 <div class="card">
     <p class="hint">A cor de destaque é usada em botões, preços e links do site público.</p>
-    <form method="post" action="{{ base_url('/admin/configuracoes/aparencia') }}">
+    <form method="post" action="{{ base_url('/admin/configuracoes/aparencia') }}" class="js-ajax-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-grid">
             <div class="form-row">

@@ -45,7 +45,7 @@
 
 <div class="card">
     <h2 style="margin-top:0;">Status</h2>
-    <form method="post" action="{{ base_url('/admin/pedidos/' ~ order.id ~ '/status') }}" style="display:flex; gap:10px; align-items:flex-end;">
+    <form method="post" action="{{ base_url('/admin/pedidos/' ~ order.id ~ '/status') }}" class="js-ajax-form" style="display:flex; gap:10px; align-items:flex-end;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-row" style="margin-bottom:0;">
             <label>Status do pedido</label>

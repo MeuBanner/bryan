@@ -10,7 +10,7 @@
 {% endfor %}
 
 <div class="card">
-    <form method="post" action="{{ base_url('/admin/configuracoes/funcionamento') }}">
+    <form method="post" action="{{ base_url('/admin/configuracoes/funcionamento') }}" class="js-ajax-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-row">
             <label><input type="checkbox" name="store_open" value="1" {{ storeOpen ? 'checked' : '' }}> Loja aberta para vendas</label>

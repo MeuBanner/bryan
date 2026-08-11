@@ -3,61 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{% block title %}Admin{% endblock %} — {{ setting('store_name', 'Loja de Facas') }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="{{ base_url('/assets/css/admin.css') }}">
 </head>
 <body>
+<div id="toast-stack"></div>
 <div class="admin-shell">
+    {% set path = current_path() %}
     <aside class="admin-sidebar">
         <div class="brand">{{ setting('store_name', 'Loja de Facas') }}</div>
-        <a href="{{ base_url('/admin') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="{{ base_url('/admin') }}" class="{{ path == '/admin' ? 'active' : '' }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
 
-        {% if admin_can('products') %}
-        <div class="group-label">Catálogo</div>
-        <a href="{{ base_url('/admin/categorias') }}">Categorias</a>
-        <a href="{{ base_url('/admin/produtos') }}">Produtos</a>
-        {% endif %}
-        {% if admin_can('stock') %}
-        <a href="{{ base_url('/admin/estoque') }}">Estoque</a>
+        {% if admin_can('products') or admin_can('stock') %}
+        <details class="nav-group" {{ path starts with '/admin/categorias' or path starts with '/admin/produtos' or path starts with '/admin/estoque' ? 'open' : '' }}>
+            <summary>Catálogo</summary>
+            {% if admin_can('products') %}
+            <a href="{{ base_url('/admin/categorias') }}" class="{{ path starts with '/admin/categorias' ? 'active' : '' }}">Categorias</a>
+            <a href="{{ base_url('/admin/produtos') }}" class="{{ path starts with '/admin/produtos' ? 'active' : '' }}">Produtos</a>
+            {% endif %}
+            {% if admin_can('stock') %}
+            <a href="{{ base_url('/admin/estoque') }}" class="{{ path starts with '/admin/estoque' ? 'active' : '' }}">Estoque</a>
+            {% endif %}
+        </details>
         {% endif %}
 
-        {% if admin_can('orders') or admin_can('coupons') or admin_can('abandoned_carts') %}
-        <div class="group-label">Vendas</div>
-        {% if admin_can('orders') %}<a href="{{ base_url('/admin/pedidos') }}">Pedidos</a>{% endif %}
-        {% if admin_can('coupons') %}<a href="{{ base_url('/admin/cupons') }}">Cupons</a>{% endif %}
-        {% if admin_can('offers') %}<a href="{{ base_url('/admin/ofertas') }}">Ofertas</a>{% endif %}
-        {% if admin_can('abandoned_carts') %}<a href="{{ base_url('/admin/carrinhos-abandonados') }}">Carrinhos abandonados</a>{% endif %}
+        {% if admin_can('orders') or admin_can('coupons') or admin_can('offers') or admin_can('abandoned_carts') %}
+        <details class="nav-group" {{ path starts with '/admin/pedidos' or path starts with '/admin/cupons' or path starts with '/admin/ofertas' or path starts with '/admin/carrinhos-abandonados' ? 'open' : '' }}>
+            <summary>Vendas</summary>
+            {% if admin_can('orders') %}<a href="{{ base_url('/admin/pedidos') }}" class="{{ path starts with '/admin/pedidos' ? 'active' : '' }}">Pedidos</a>{% endif %}
+            {% if admin_can('coupons') %}<a href="{{ base_url('/admin/cupons') }}" class="{{ path starts with '/admin/cupons' ? 'active' : '' }}">Cupons</a>{% endif %}
+            {% if admin_can('offers') %}<a href="{{ base_url('/admin/ofertas') }}" class="{{ path starts with '/admin/ofertas' ? 'active' : '' }}">Ofertas</a>{% endif %}
+            {% if admin_can('abandoned_carts') %}<a href="{{ base_url('/admin/carrinhos-abandonados') }}" class="{{ path starts with '/admin/carrinhos-abandonados' ? 'active' : '' }}">Carrinhos abandonados</a>{% endif %}
+        </details>
         {% endif %}
 
         {% if admin_can('banners') or admin_can('popups') %}
-        <div class="group-label">Marketing</div>
-        {% if admin_can('banners') %}<a href="{{ base_url('/admin/banners') }}">Banners</a>{% endif %}
-        {% if admin_can('popups') %}<a href="{{ base_url('/admin/popups') }}">Popups</a>{% endif %}
+        <details class="nav-group" {{ path starts with '/admin/banners' or path starts with '/admin/popups' ? 'open' : '' }}>
+            <summary>Marketing</summary>
+            {% if admin_can('banners') %}<a href="{{ base_url('/admin/banners') }}" class="{{ path starts with '/admin/banners' ? 'active' : '' }}">Banners</a>{% endif %}
+            {% if admin_can('popups') %}<a href="{{ base_url('/admin/popups') }}" class="{{ path starts with '/admin/popups' ? 'active' : '' }}">Popups</a>{% endif %}
+        </details>
         {% endif %}
 
         {% if admin_can('cash_flow') or admin_can('reports') %}
-        <div class="group-label">Financeiro</div>
-        {% if admin_can('cash_flow') %}<a href="{{ base_url('/admin/financeiro') }}">Fluxo de caixa</a>{% endif %}
-        {% if admin_can('reports') %}<a href="{{ base_url('/admin/relatorios') }}">Relatórios</a>{% endif %}
+        <details class="nav-group" {{ path starts with '/admin/financeiro' or path starts with '/admin/relatorios' ? 'open' : '' }}>
+            <summary>Financeiro</summary>
+            {% if admin_can('cash_flow') %}<a href="{{ base_url('/admin/financeiro') }}" class="{{ path starts with '/admin/financeiro' ? 'active' : '' }}">Fluxo de caixa</a>{% endif %}
+            {% if admin_can('reports') %}<a href="{{ base_url('/admin/relatorios') }}" class="{{ path starts with '/admin/relatorios' ? 'active' : '' }}">Relatórios</a>{% endif %}
+        </details>
         {% endif %}
 
         {% if admin_can('settings') or admin_role() == 'super_admin' %}
-        <div class="group-label">Configurações</div>
-        <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}">Funcionalidades</a>
-        <a href="{{ base_url('/admin/configuracoes/loja') }}">Dados da loja</a>
-        <a href="{{ base_url('/admin/configuracoes/aparencia') }}">Aparência</a>
-        <a href="{{ base_url('/admin/configuracoes/seo') }}">SEO</a>
-        <a href="{{ base_url('/admin/configuracoes/funcionamento') }}">Funcionamento</a>
-        <a href="{{ base_url('/admin/configuracoes/cliente') }}">Identificação do cliente</a>
-        <a href="{{ base_url('/admin/configuracoes/frete') }}">Frete</a>
-        <a href="{{ base_url('/admin/configuracoes/pix') }}">Pix</a>
-        <a href="{{ base_url('/admin/configuracoes/mercadopago') }}">Mercado Pago</a>
-        <a href="{{ base_url('/admin/configuracoes/carrinho-abandonado') }}">Carrinho abandonado</a>
-        <a href="{{ base_url('/admin/configuracoes/email') }}">E-mail</a>
-        {% if admin_role() == 'super_admin' %}
-            <a href="{{ base_url('/admin/usuarios') }}">Usuários</a>
-        {% endif %}
+        <details class="nav-group" {{ path starts with '/admin/configuracoes' or path starts with '/admin/usuarios' ? 'open' : '' }}>
+            <summary>Configurações</summary>
+            <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}" class="{{ path == '/admin/configuracoes/funcionalidades' ? 'active' : '' }}">Funcionalidades</a>
+            <a href="{{ base_url('/admin/configuracoes/loja') }}" class="{{ path == '/admin/configuracoes/loja' ? 'active' : '' }}">Dados da loja</a>
+            <a href="{{ base_url('/admin/configuracoes/aparencia') }}" class="{{ path == '/admin/configuracoes/aparencia' ? 'active' : '' }}">Aparência</a>
+            <a href="{{ base_url('/admin/configuracoes/seo') }}" class="{{ path == '/admin/configuracoes/seo' ? 'active' : '' }}">SEO</a>
+            <a href="{{ base_url('/admin/configuracoes/funcionamento') }}" class="{{ path == '/admin/configuracoes/funcionamento' ? 'active' : '' }}">Funcionamento</a>
+            <a href="{{ base_url('/admin/configuracoes/cliente') }}" class="{{ path == '/admin/configuracoes/cliente' ? 'active' : '' }}">Identificação do cliente</a>
+            <a href="{{ base_url('/admin/configuracoes/frete') }}" class="{{ path == '/admin/configuracoes/frete' ? 'active' : '' }}">Frete</a>
+            <a href="{{ base_url('/admin/configuracoes/pix') }}" class="{{ path == '/admin/configuracoes/pix' ? 'active' : '' }}">Pix</a>
+            <a href="{{ base_url('/admin/configuracoes/mercadopago') }}" class="{{ path == '/admin/configuracoes/mercadopago' ? 'active' : '' }}">Mercado Pago</a>
+            <a href="{{ base_url('/admin/configuracoes/carrinho-abandonado') }}" class="{{ path == '/admin/configuracoes/carrinho-abandonado' ? 'active' : '' }}">Carrinho abandonado</a>
+            <a href="{{ base_url('/admin/configuracoes/email') }}" class="{{ path == '/admin/configuracoes/email' ? 'active' : '' }}">E-mail</a>
+            {% if admin_role() == 'super_admin' %}
+                <a href="{{ base_url('/admin/usuarios') }}" class="{{ path starts with '/admin/usuarios' ? 'active' : '' }}">Usuários</a>
+            {% endif %}
+        </details>
         {% endif %}
 
         <div class="group-label">{{ admin_role() ? role_label(admin_role()) : '' }}</div>
@@ -71,6 +86,7 @@
         {% block content %}{% endblock %}
     </main>
 </div>
+<script src="{{ base_url('/assets/js/admin.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

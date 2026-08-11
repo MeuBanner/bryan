@@ -18,7 +18,7 @@
 
 <div class="card">
     <p class="hint">O Access Token nunca é exibido novamente após salvo — fica armazenado cifrado no banco de dados.</p>
-    <form method="post" action="{{ base_url('/admin/configuracoes/mercadopago') }}">
+    <form method="post" action="{{ base_url('/admin/configuracoes/mercadopago') }}" class="js-ajax-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <div class="form-grid">

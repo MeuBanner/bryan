@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Repositories\ProductRepository;
+use App\Support\AjaxRespondTrait;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\Twig;
 
 final class OfferController
 {
+    use AjaxRespondTrait;
+
     public function __construct(
         private readonly Twig $view,
         private readonly ProductRepository $products,
@@ -30,18 +33,19 @@ final class OfferController
         $data = (array) $request->getParsedBody();
         $id = (int) $args['id'];
 
-        if (csrf_verify($data['csrf_token'] ?? null)) {
-            $promo = $data['promo_price'] !== '' ? (float) $data['promo_price'] : null;
-            $this->products->updateOfferFields(
-                $id,
-                $promo,
-                isset($data['is_offer']),
-                $data['offer_starts_at'] ?? null,
-                $data['offer_ends_at'] ?? null
-            );
-            flash_set('success', 'Oferta atualizada.');
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/ofertas');
         }
 
-        return $response->withHeader('Location', base_url('/admin/ofertas'))->withStatus(302);
+        $promo = $data['promo_price'] !== '' ? (float) $data['promo_price'] : null;
+        $this->products->updateOfferFields(
+            $id,
+            $promo,
+            isset($data['is_offer']),
+            $data['offer_starts_at'] ?? null,
+            $data['offer_ends_at'] ?? null
+        );
+
+        return $this->respondSaved($request, $response, true, 'Oferta atualizada.', '/admin/ofertas');
     }
 }

@@ -7,12 +7,15 @@ namespace App\Controllers\Admin;
 use App\Services\Settings\FeatureManager;
 use App\Services\Settings\FeatureRegistry;
 use App\Services\Settings\SettingsRepository;
+use App\Support\AjaxRespondTrait;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\Twig;
 
 final class FeatureController
 {
+    use AjaxRespondTrait;
+
     public function __construct(
         private readonly Twig $view,
         private readonly SettingsRepository $settings,
@@ -40,30 +43,40 @@ final class FeatureController
     {
         $data = (array) $request->getParsedBody();
         $key = $args['key'];
+        $back = '/admin/configuracoes/funcionalidades';
+
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', $back);
+        }
 
         $validKeys = array_column(\App\Services\Settings\FeatureRegistry::optional(), 'key');
 
-        if (csrf_verify($data['csrf_token'] ?? null) && in_array($key, $validKeys, true)) {
-            $enabled = ($data['enabled'] ?? '0') === '1';
-            $this->features->setEnabled($key, $enabled);
-            flash_set('success', 'Funcionalidade atualizada.');
+        if (!in_array($key, $validKeys, true)) {
+            return $this->respondSaved($request, $response, false, 'Funcionalidade desconhecida.', $back);
         }
 
-        return $response->withHeader('Location', base_url('/admin/configuracoes/funcionalidades'))->withStatus(302);
+        $enabled = ($data['enabled'] ?? '0') === '1';
+        $this->features->setEnabled($key, $enabled);
+
+        return $this->respondSaved($request, $response, true, 'Funcionalidade atualizada.', $back);
     }
 
     public function updateCheckoutMode(Request $request, Response $response): Response
     {
         $data = (array) $request->getParsedBody();
+        $back = '/admin/configuracoes/funcionalidades';
 
-        if (csrf_verify($data['csrf_token'] ?? null)) {
-            $mode = $data['checkout_mode'] ?? 'whatsapp';
-            if (in_array($mode, ['whatsapp', 'whatsapp_payment', 'online'], true)) {
-                $this->settings->set('checkout_mode', $mode, 'string');
-                flash_set('success', 'Modo de finalização atualizado.');
-            }
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', $back);
         }
 
-        return $response->withHeader('Location', base_url('/admin/configuracoes/funcionalidades'))->withStatus(302);
+        $mode = $data['checkout_mode'] ?? 'whatsapp';
+        if (!in_array($mode, ['whatsapp', 'whatsapp_payment', 'online'], true)) {
+            return $this->respondSaved($request, $response, false, 'Modo de finalização inválido.', $back);
+        }
+
+        $this->settings->set('checkout_mode', $mode, 'string');
+
+        return $this->respondSaved($request, $response, true, 'Modo de finalização atualizado.', $back);
     }
 }

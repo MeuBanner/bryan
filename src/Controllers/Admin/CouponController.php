@@ -7,12 +7,15 @@ namespace App\Controllers\Admin;
 use App\Repositories\CategoryRepository;
 use App\Repositories\CouponRepository;
 use App\Repositories\ProductRepository;
+use App\Support\AjaxRespondTrait;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\Twig;
 
 final class CouponController
 {
+    use AjaxRespondTrait;
+
     public function __construct(
         private readonly Twig $view,
         private readonly CouponRepository $coupons,
@@ -74,27 +77,20 @@ final class CouponController
     private function save(Request $request, Response $response, ?int $id): Response
     {
         $data = (array) $request->getParsedBody();
+        $formRedirect = $id ? "/admin/cupons/$id/editar" : '/admin/cupons/novo';
 
         if (!csrf_verify($data['csrf_token'] ?? null)) {
-            flash_set('error', 'Sessão expirada, tente novamente.');
-
-            return $response->withHeader('Location', base_url('/admin/cupons'))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/cupons');
         }
 
         $code = strtoupper(trim((string) ($data['code'] ?? '')));
 
         if ($code === '') {
-            flash_set('error', 'Informe o código do cupom.');
-            $redirect = $id ? "/admin/cupons/$id/editar" : '/admin/cupons/novo';
-
-            return $response->withHeader('Location', base_url($redirect))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Informe o código do cupom.', $formRedirect);
         }
 
         if ($this->coupons->codeExists($code, $id)) {
-            flash_set('error', 'Já existe um cupom com este código.');
-            $redirect = $id ? "/admin/cupons/$id/editar" : '/admin/cupons/novo';
-
-            return $response->withHeader('Location', base_url($redirect))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Já existe um cupom com este código.', $formRedirect);
         }
 
         $payload = array_merge($data, [
@@ -105,13 +101,13 @@ final class CouponController
 
         if ($id) {
             $this->coupons->update($id, $payload);
-            flash_set('success', 'Cupom atualizado.');
-        } else {
-            $this->coupons->create($payload);
-            flash_set('success', 'Cupom criado.');
+
+            return $this->respondSaved($request, $response, true, 'Cupom atualizado.', '/admin/cupons');
         }
 
-        return $response->withHeader('Location', base_url('/admin/cupons'))->withStatus(302);
+        $newId = $this->coupons->create($payload);
+
+        return $this->respondSaved($request, $response, true, 'Cupom criado.', '/admin/cupons', "/admin/cupons/$newId/editar");
     }
 
     public function destroy(Request $request, Response $response, array $args): Response

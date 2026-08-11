@@ -6,6 +6,7 @@ namespace App\Controllers\Admin;
 
 use App\Repositories\CategoryRepository;
 use App\Repositories\ProductRepository;
+use App\Support\AjaxRespondTrait;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\UploadedFileInterface;
@@ -13,6 +14,8 @@ use Slim\Views\Twig;
 
 final class ProductController
 {
+    use AjaxRespondTrait;
+
     private const ALLOWED_MIME = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 
     public function __construct(
@@ -73,20 +76,16 @@ final class ProductController
     private function save(Request $request, Response $response, ?int $id): Response
     {
         $data = (array) $request->getParsedBody();
+        $formRedirect = $id ? "/admin/produtos/$id/editar" : '/admin/produtos/novo';
 
         if (!csrf_verify($data['csrf_token'] ?? null)) {
-            flash_set('error', 'Sessão expirada, tente novamente.');
-
-            return $response->withHeader('Location', base_url('/admin/produtos'))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/produtos');
         }
 
         $name = trim((string) ($data['name'] ?? ''));
 
         if ($name === '') {
-            flash_set('error', 'Informe o nome do produto.');
-            $redirect = $id ? "/admin/produtos/$id/editar" : '/admin/produtos/novo';
-
-            return $response->withHeader('Location', base_url($redirect))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Informe o nome do produto.', $formRedirect);
         }
 
         $slug = trim((string) ($data['slug'] ?? '')) ?: slugify($name);
@@ -97,15 +96,15 @@ final class ProductController
         if ($id) {
             $this->products->update($id, $payload);
             $productId = $id;
-            flash_set('success', 'Produto atualizado.');
-        } else {
-            $productId = $this->products->create($payload);
-            flash_set('success', 'Produto criado.');
+            $this->handleImageUpload($request, $productId);
+
+            return $this->respondSaved($request, $response, true, 'Produto atualizado.', '/admin/produtos');
         }
 
+        $productId = $this->products->create($payload);
         $this->handleImageUpload($request, $productId);
 
-        return $response->withHeader('Location', base_url('/admin/produtos'))->withStatus(302);
+        return $this->respondSaved($request, $response, true, 'Produto criado.', '/admin/produtos', "/admin/produtos/$productId/editar");
     }
 
     private function handleImageUpload(Request $request, int $productId): void

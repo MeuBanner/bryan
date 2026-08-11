@@ -18,7 +18,7 @@
 {% endif %}
 
 <div class="card">
-    <form method="post" action="{{ base_url('/admin/configuracoes/email') }}">
+    <form method="post" action="{{ base_url('/admin/configuracoes/email') }}" class="js-ajax-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-grid">
             <div class="form-row">

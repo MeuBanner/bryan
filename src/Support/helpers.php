@@ -59,6 +59,21 @@ if (!function_exists('base_url')) {
     }
 }
 
+if (!function_exists('current_path')) {
+    /** Caminho da requisicao atual sem o base_path e sem query string, usado pelo menu do admin para saber qual item/grupo esta ativo. */
+    function current_path(): string
+    {
+        $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $prefix = base_path_prefix();
+
+        if ($prefix !== '' && str_starts_with($uri, $prefix)) {
+            $uri = substr($uri, strlen($prefix));
+        }
+
+        return '/' . ltrim($uri, '/');
+    }
+}
+
 if (!function_exists('footer_categories')) {
     function footer_categories(int $limit = 6): array
     {

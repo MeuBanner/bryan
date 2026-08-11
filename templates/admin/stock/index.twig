@@ -16,7 +16,7 @@
 
 <div class="card">
     <h2 style="margin-top:0;">Registrar movimentação</h2>
-    <form method="post" action="{{ base_url('/admin/estoque/ajustar') }}" class="form-grid" style="align-items:flex-end;">
+    <form method="post" action="{{ base_url('/admin/estoque/ajustar') }}" class="form-grid js-ajax-form" data-reload-on-success="1" style="align-items:flex-end;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-row">
             <label>Produto</label>

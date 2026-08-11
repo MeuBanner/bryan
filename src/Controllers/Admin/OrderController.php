@@ -6,12 +6,15 @@ namespace App\Controllers\Admin;
 
 use App\Repositories\CashTransactionRepository;
 use App\Repositories\OrderRepository;
+use App\Support\AjaxRespondTrait;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\Twig;
 
 final class OrderController
 {
+    use AjaxRespondTrait;
+
     private const STATUSES = ['pending', 'in_whatsapp', 'awaiting_payment', 'paid', 'shipped', 'completed', 'cancelled'];
 
     public function __construct(
@@ -50,20 +53,24 @@ final class OrderController
     {
         $data = (array) $request->getParsedBody();
         $orderId = (int) $args['id'];
+        $back = '/admin/pedidos/' . $orderId;
 
-        if (csrf_verify($data['csrf_token'] ?? null)) {
-            $status = $data['status'] ?? '';
-            if (in_array($status, self::STATUSES, true)) {
-                $this->orders->updateStatus($orderId, $status);
-                flash_set('success', 'Status do pedido atualizado.');
-
-                if ($status === 'paid') {
-                    $this->registerSaleIncome($orderId);
-                }
-            }
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', $back);
         }
 
-        return $response->withHeader('Location', base_url('/admin/pedidos/' . $orderId))->withStatus(302);
+        $status = $data['status'] ?? '';
+        if (!in_array($status, self::STATUSES, true)) {
+            return $this->respondSaved($request, $response, false, 'Status inválido.', $back);
+        }
+
+        $this->orders->updateStatus($orderId, $status);
+
+        if ($status === 'paid') {
+            $this->registerSaleIncome($orderId);
+        }
+
+        return $this->respondSaved($request, $response, true, 'Status do pedido atualizado.', $back);
     }
 
     /** Lanca automaticamente a entrada no financeiro quando o pedido e marcado como pago, sem duplicar. */

@@ -20,7 +20,7 @@
     <p>Carrinhos ativos sem atividade além deste período passam a aparecer em
         <a href="{{ base_url('/admin/carrinhos-abandonados') }}">Carrinhos abandonados</a>.
         Rode <code>php database/mark_abandoned.php</code> periodicamente (cron/tarefa agendada) para atualizar a lista.</p>
-    <form method="post" action="{{ base_url('/admin/configuracoes/carrinho-abandonado') }}">
+    <form method="post" action="{{ base_url('/admin/configuracoes/carrinho-abandonado') }}" class="js-ajax-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-row" style="max-width:280px;">
             <label>Considerar abandonado após</label>

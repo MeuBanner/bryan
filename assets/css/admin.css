@@ -7,6 +7,7 @@
   --a-accent: #2f6f4f;
   --a-accent-hover: #275e42;
   --a-danger: #c0392b;
+  --a-success: #2f6f4f;
   --a-sidebar: #1b2230;
   --a-sidebar-text: #c7cdd9;
   --radius: 8px;
@@ -23,7 +24,7 @@ body {
 
 a { color: var(--a-accent); text-decoration: none; }
 
-.admin-shell { display: flex; min-height: 100vh; }
+.admin-shell { display: flex; min-height: 100vh; align-items: flex-start; }
 
 .admin-sidebar {
   width: 240px;
@@ -31,13 +32,42 @@ a { color: var(--a-accent); text-decoration: none; }
   color: var(--a-sidebar-text);
   padding: 20px 0;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 .admin-sidebar .brand { padding: 0 20px 20px; font-weight: 700; color: #fff; font-size: 1.1rem; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 10px; }
 
-.admin-sidebar a { display: block; padding: 10px 20px; color: var(--a-sidebar-text); font-size: .92rem; }
+.admin-sidebar > a { display: block; padding: 10px 20px; color: var(--a-sidebar-text); font-size: .92rem; }
 .admin-sidebar a:hover, .admin-sidebar a.active { background: rgba(255,255,255,.08); color: #fff; }
 .admin-sidebar .group-label { padding: 16px 20px 4px; font-size: .72rem; text-transform: uppercase; letter-spacing: .5px; color: #6f7891; }
+
+/* Grupos do menu como dropdown (details/summary, sem JS) */
+.admin-sidebar .nav-group { border: none; }
+.admin-sidebar .nav-group summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 16px 20px 8px;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: #6f7891;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.admin-sidebar .nav-group summary::-webkit-details-marker { display: none; }
+.admin-sidebar .nav-group summary::after {
+  content: "\f107";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  transition: transform .15s;
+}
+.admin-sidebar .nav-group[open] summary::after { transform: rotate(180deg); }
+.admin-sidebar .nav-group a { display: block; padding: 10px 20px; color: var(--a-sidebar-text); font-size: .92rem; }
+.admin-sidebar .nav-group a:hover, .admin-sidebar .nav-group a.active { background: rgba(255,255,255,.08); color: #fff; }
 
 .admin-main { flex: 1; padding: 30px; max-width: 1200px; }
 
@@ -110,6 +140,33 @@ table.data-table tr:last-child td { border-bottom: none; }
 .login-box h1 { text-align: center; margin-bottom: 20px; font-size: 1.3rem; }
 
 .thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; background: #eee; }
+
+.btn.is-loading { opacity: .6; cursor: progress; }
+
+/* Toasts (salvar via AJAX sem recarregar a pagina) */
+#toast-stack {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.toast {
+  background: var(--a-text);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  font-size: .9rem;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.toast-error { background: var(--a-danger); }
+.toast.toast-success { background: var(--a-success); }
 
 /* Tabs (CSS-only, sem JS) */
 .tabs-input { position: absolute; opacity: 0; pointer-events: none; }

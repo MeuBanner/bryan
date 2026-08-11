@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Repositories\CashTransactionRepository;
+use App\Support\AjaxRespondTrait;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\Twig;
 
 final class CashTransactionController
 {
+    use AjaxRespondTrait;
+
     private const CATEGORIES = [
         'entrada' => ['Venda', 'Outros recebimentos'],
         'saida' => ['Compra de mercadoria', 'Frete', 'Marketing', 'Despesas', 'Outros'],
@@ -79,9 +82,7 @@ final class CashTransactionController
         $data = (array) $request->getParsedBody();
 
         if (!csrf_verify($data['csrf_token'] ?? null)) {
-            flash_set('error', 'Sessão expirada, tente novamente.');
-
-            return $response->withHeader('Location', base_url('/admin/financeiro'))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/financeiro');
         }
 
         if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -92,13 +93,13 @@ final class CashTransactionController
 
         if ($id) {
             $this->transactions->update($id, $payload);
-            flash_set('success', 'Lançamento atualizado.');
-        } else {
-            $this->transactions->create($payload);
-            flash_set('success', 'Lançamento registrado.');
+
+            return $this->respondSaved($request, $response, true, 'Lançamento atualizado.', '/admin/financeiro');
         }
 
-        return $response->withHeader('Location', base_url('/admin/financeiro'))->withStatus(302);
+        $newId = $this->transactions->create($payload);
+
+        return $this->respondSaved($request, $response, true, 'Lançamento registrado.', '/admin/financeiro', "/admin/financeiro/$newId/editar");
     }
 
     public function destroy(Request $request, Response $response, array $args): Response

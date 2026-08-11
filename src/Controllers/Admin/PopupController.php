@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Repositories\PopupRepository;
+use App\Support\AjaxRespondTrait;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\UploadedFileInterface;
@@ -12,6 +13,8 @@ use Slim\Views\Twig;
 
 final class PopupController
 {
+    use AjaxRespondTrait;
+
     private const ALLOWED_MIME = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 
     public function __construct(
@@ -59,9 +62,7 @@ final class PopupController
         $data = (array) $request->getParsedBody();
 
         if (!csrf_verify($data['csrf_token'] ?? null)) {
-            flash_set('error', 'Sessão expirada, tente novamente.');
-
-            return $response->withHeader('Location', base_url('/admin/popups'))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/popups');
         }
 
         $existing = $id ? $this->popups->find($id) : null;
@@ -83,13 +84,13 @@ final class PopupController
 
         if ($id) {
             $this->popups->update($id, $payload);
-            flash_set('success', 'Popup atualizado.');
-        } else {
-            $this->popups->create($payload);
-            flash_set('success', 'Popup criado.');
+
+            return $this->respondSaved($request, $response, true, 'Popup atualizado.', '/admin/popups');
         }
 
-        return $response->withHeader('Location', base_url('/admin/popups'))->withStatus(302);
+        $newId = $this->popups->create($payload);
+
+        return $this->respondSaved($request, $response, true, 'Popup criado.', '/admin/popups', "/admin/popups/$newId/editar");
     }
 
     public function destroy(Request $request, Response $response, array $args): Response

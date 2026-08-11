@@ -18,7 +18,7 @@
 
 <div class="card">
     <p>Peso e dimensões já são cadastrados por produto. Escolha o provedor de frete quando for integrar:</p>
-    <form method="post" action="{{ base_url('/admin/configuracoes/frete') }}">
+    <form method="post" action="{{ base_url('/admin/configuracoes/frete') }}" class="js-ajax-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-row" style="max-width:320px;">
             <label>Provedor</label>

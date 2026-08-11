@@ -13,7 +13,7 @@
 
 {% for product in result.items %}
 <div class="card">
-    <form method="post" action="{{ base_url('/admin/ofertas/' ~ product.id) }}" class="form-grid" style="align-items:flex-end;">
+    <form method="post" action="{{ base_url('/admin/ofertas/' ~ product.id) }}" class="form-grid js-ajax-form" style="align-items:flex-end;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-row" style="grid-column: span 2;">
             <label>Produto</label>

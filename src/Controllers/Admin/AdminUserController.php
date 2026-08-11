@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Repositories\AdminUserRepository;
+use App\Support\AjaxRespondTrait;
 use App\Support\Roles;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -12,6 +13,8 @@ use Slim\Views\Twig;
 
 final class AdminUserController
 {
+    use AjaxRespondTrait;
+
     public function __construct(
         private readonly Twig $view,
         private readonly AdminUserRepository $admins,
@@ -55,9 +58,7 @@ final class AdminUserController
         $data = (array) $request->getParsedBody();
 
         if (!csrf_verify($data['csrf_token'] ?? null)) {
-            flash_set('error', 'Sessão expirada, tente novamente.');
-
-            return $response->withHeader('Location', base_url('/admin/usuarios'))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/usuarios');
         }
 
         $name = trim((string) ($data['name'] ?? ''));
@@ -66,32 +67,26 @@ final class AdminUserController
         $role = in_array($data['role'] ?? '', Roles::all(), true) ? $data['role'] : 'admin';
 
         if ($name === '' || $email === '' || strlen($password) < 6) {
-            flash_set('error', 'Preencha nome, e-mail e uma senha com pelo menos 6 caracteres.');
-
-            return $response->withHeader('Location', base_url('/admin/usuarios/novo'))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Preencha nome, e-mail e uma senha com pelo menos 6 caracteres.', '/admin/usuarios/novo');
         }
 
         if ($this->admins->emailExists($email)) {
-            flash_set('error', 'Já existe um usuário com este e-mail.');
-
-            return $response->withHeader('Location', base_url('/admin/usuarios/novo'))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Já existe um usuário com este e-mail.', '/admin/usuarios/novo');
         }
 
-        $this->admins->create($name, $email, $password, $role);
-        flash_set('success', 'Usuário criado.');
+        $newId = $this->admins->create($name, $email, $password, $role);
 
-        return $response->withHeader('Location', base_url('/admin/usuarios'))->withStatus(302);
+        return $this->respondSaved($request, $response, true, 'Usuário criado.', '/admin/usuarios', "/admin/usuarios/$newId/editar");
     }
 
     public function update(Request $request, Response $response, array $args): Response
     {
         $id = (int) $args['id'];
         $data = (array) $request->getParsedBody();
+        $formRedirect = "/admin/usuarios/$id/editar";
 
         if (!csrf_verify($data['csrf_token'] ?? null)) {
-            flash_set('error', 'Sessão expirada, tente novamente.');
-
-            return $response->withHeader('Location', base_url('/admin/usuarios'))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/usuarios');
         }
 
         $name = trim((string) ($data['name'] ?? ''));
@@ -102,21 +97,16 @@ final class AdminUserController
 
         $user = $this->admins->find($id);
         if ($user && $user['role'] === 'super_admin' && ($role !== 'super_admin' || $status !== 'active') && $this->admins->countSuperAdmins() <= 1) {
-            flash_set('error', 'Não é possível remover o último super administrador ativo.');
-
-            return $response->withHeader('Location', base_url("/admin/usuarios/$id/editar"))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Não é possível remover o último super administrador ativo.', $formRedirect);
         }
 
         if ($this->admins->emailExists($email, $id)) {
-            flash_set('error', 'Já existe um usuário com este e-mail.');
-
-            return $response->withHeader('Location', base_url("/admin/usuarios/$id/editar"))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Já existe um usuário com este e-mail.', $formRedirect);
         }
 
         $this->admins->update($id, $name, $email, $role, $status, $password !== '' ? $password : null);
-        flash_set('success', 'Usuário atualizado.');
 
-        return $response->withHeader('Location', base_url('/admin/usuarios'))->withStatus(302);
+        return $this->respondSaved($request, $response, true, 'Usuário atualizado.', '/admin/usuarios');
     }
 
     public function destroy(Request $request, Response $response, array $args): Response

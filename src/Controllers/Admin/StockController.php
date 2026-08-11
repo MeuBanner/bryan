@@ -7,6 +7,7 @@ namespace App\Controllers\Admin;
 use App\Repositories\ProductRepository;
 use App\Repositories\StockMovementRepository;
 use App\Services\Stock\StockService;
+use App\Support\AjaxRespondTrait;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use RuntimeException;
@@ -14,6 +15,8 @@ use Slim\Views\Twig;
 
 final class StockController
 {
+    use AjaxRespondTrait;
+
     public function __construct(
         private readonly Twig $view,
         private readonly ProductRepository $products,
@@ -41,9 +44,7 @@ final class StockController
         $data = (array) $request->getParsedBody();
 
         if (!csrf_verify($data['csrf_token'] ?? null)) {
-            flash_set('error', 'Sessão expirada, tente novamente.');
-
-            return $response->withHeader('Location', base_url('/admin/estoque'))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/estoque');
         }
 
         if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -58,11 +59,10 @@ final class StockController
                 $_SESSION['admin_user_id'] ?? null,
                 trim((string) ($data['note'] ?? '')) ?: null
             );
-            flash_set('success', 'Movimentação registrada.');
         } catch (RuntimeException $e) {
-            flash_set('error', $e->getMessage());
+            return $this->respondSaved($request, $response, false, $e->getMessage(), '/admin/estoque');
         }
 
-        return $response->withHeader('Location', base_url('/admin/estoque'))->withStatus(302);
+        return $this->respondSaved($request, $response, true, 'Movimentação registrada.', '/admin/estoque');
     }
 }

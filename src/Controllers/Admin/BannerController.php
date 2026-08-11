@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Repositories\BannerRepository;
+use App\Support\AjaxRespondTrait;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\UploadedFileInterface;
@@ -12,6 +13,8 @@ use Slim\Views\Twig;
 
 final class BannerController
 {
+    use AjaxRespondTrait;
+
     private const ALLOWED_MIME = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 
     public function __construct(
@@ -57,11 +60,10 @@ final class BannerController
     private function save(Request $request, Response $response, ?int $id): Response
     {
         $data = (array) $request->getParsedBody();
+        $formRedirect = $id ? "/admin/banners/$id/editar" : '/admin/banners/novo';
 
         if (!csrf_verify($data['csrf_token'] ?? null)) {
-            flash_set('error', 'Sessão expirada, tente novamente.');
-
-            return $response->withHeader('Location', base_url('/admin/banners'))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/banners');
         }
 
         $existing = $id ? $this->banners->find($id) : null;
@@ -80,23 +82,20 @@ final class BannerController
         }
 
         if (!$desktopPath) {
-            flash_set('error', 'Envie a imagem desktop do banner.');
-            $redirect = $id ? "/admin/banners/$id/editar" : '/admin/banners/novo';
-
-            return $response->withHeader('Location', base_url($redirect))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Envie a imagem desktop do banner.', $formRedirect);
         }
 
         $payload = array_merge($data, ['image_desktop' => $desktopPath, 'image_mobile' => $mobilePath]);
 
         if ($id) {
             $this->banners->update($id, $payload);
-            flash_set('success', 'Banner atualizado.');
-        } else {
-            $this->banners->create($payload);
-            flash_set('success', 'Banner criado.');
+
+            return $this->respondSaved($request, $response, true, 'Banner atualizado.', '/admin/banners');
         }
 
-        return $response->withHeader('Location', base_url('/admin/banners'))->withStatus(302);
+        $newId = $this->banners->create($payload);
+
+        return $this->respondSaved($request, $response, true, 'Banner criado.', '/admin/banners', "/admin/banners/$newId/editar");
     }
 
     public function destroy(Request $request, Response $response, array $args): Response

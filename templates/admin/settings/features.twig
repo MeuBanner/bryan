@@ -33,12 +33,11 @@
                     <a href="{{ base_url(feature.config_path) }}" style="font-size:.82rem;">Configurar &rsaquo;</a>
                 {% endif %}
             </div>
-            <form method="post" action="{{ base_url('/admin/configuracoes/funcionalidades/' ~ feature.key ~ '/toggle') }}"
-                  onchange="this.submit()">
+            <form method="post" action="{{ base_url('/admin/configuracoes/funcionalidades/' ~ feature.key ~ '/toggle') }}" class="js-ajax-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="enabled" value="{{ feature.enabled ? '0' : '1' }}">
                 <label class="switch">
-                    <input type="checkbox" onclick="this.form.enabled.value = this.checked ? '1' : '0'; this.form.submit();" {{ feature.enabled ? 'checked' : '' }}>
+                    <input type="checkbox" onclick="this.form.enabled.value = this.checked ? '1' : '0'; this.form.requestSubmit();" {{ feature.enabled ? 'checked' : '' }}>
                     <span class="slider"></span>
                 </label>
             </form>
@@ -48,7 +47,7 @@
 
 <div class="card">
     <h2 style="margin-top:0;">Modo de finalização (checkout)</h2>
-    <form method="post" action="{{ base_url('/admin/configuracoes/checkout') }}">
+    <form method="post" action="{{ base_url('/admin/configuracoes/checkout') }}" class="js-ajax-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-row" style="max-width:360px;">
             <select name="checkout_mode">

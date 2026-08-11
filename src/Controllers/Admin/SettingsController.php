@@ -7,6 +7,7 @@ namespace App\Controllers\Admin;
 use App\Repositories\PaymentGatewaySettingsRepository;
 use App\Services\Settings\FeatureManager;
 use App\Services\Settings\SettingsRepository;
+use App\Support\AjaxRespondTrait;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\UploadedFileInterface;
@@ -14,6 +15,8 @@ use Slim\Views\Twig;
 
 final class SettingsController
 {
+    use AjaxRespondTrait;
+
     public function __construct(
         private readonly Twig $view,
         private readonly SettingsRepository $settings,
@@ -34,17 +37,18 @@ final class SettingsController
     {
         $data = (array) $request->getParsedBody();
 
-        if (csrf_verify($data['csrf_token'] ?? null)) {
-            $this->settings->set('customer_data_required_fields', [
-                'name' => isset($data['field_name']),
-                'whatsapp' => isset($data['field_whatsapp']),
-                'email' => isset($data['field_email']),
-                'note' => isset($data['field_note']),
-            ], 'json');
-            flash_set('success', 'Configuração de identificação do cliente atualizada.');
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/configuracoes/cliente');
         }
 
-        return $response->withHeader('Location', base_url('/admin/configuracoes/cliente'))->withStatus(302);
+        $this->settings->set('customer_data_required_fields', [
+            'name' => isset($data['field_name']),
+            'whatsapp' => isset($data['field_whatsapp']),
+            'email' => isset($data['field_email']),
+            'note' => isset($data['field_note']),
+        ], 'json');
+
+        return $this->respondSaved($request, $response, true, 'Configuração de identificação do cliente atualizada.', '/admin/configuracoes/cliente');
     }
 
     public function shipping(Request $request, Response $response): Response
@@ -59,15 +63,18 @@ final class SettingsController
     {
         $data = (array) $request->getParsedBody();
 
-        if (csrf_verify($data['csrf_token'] ?? null)) {
-            $provider = $data['shipping_provider'] ?? 'none';
-            if (in_array($provider, ['none', 'correios', 'melhorenvio'], true)) {
-                $this->settings->set('shipping_provider', $provider, 'string');
-                flash_set('success', 'Configuração de frete atualizada.');
-            }
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/configuracoes/frete');
         }
 
-        return $response->withHeader('Location', base_url('/admin/configuracoes/frete'))->withStatus(302);
+        $provider = $data['shipping_provider'] ?? 'none';
+        if (!in_array($provider, ['none', 'correios', 'melhorenvio'], true)) {
+            return $this->respondSaved($request, $response, false, 'Opção de frete inválida.', '/admin/configuracoes/frete');
+        }
+
+        $this->settings->set('shipping_provider', $provider, 'string');
+
+        return $this->respondSaved($request, $response, true, 'Configuração de frete atualizada.', '/admin/configuracoes/frete');
     }
 
     public function pix(Request $request, Response $response): Response
@@ -87,19 +94,20 @@ final class SettingsController
     {
         $data = (array) $request->getParsedBody();
 
-        if (csrf_verify($data['csrf_token'] ?? null)) {
-            $this->gateways->save(
-                'mercadopago',
-                ($data['environment'] ?? 'sandbox') === 'production' ? 'production' : 'sandbox',
-                $data['access_token'] !== '' ? $data['access_token'] : null,
-                trim((string) ($data['public_key'] ?? '')) ?: null,
-                [],
-                isset($data['is_active'])
-            );
-            flash_set('success', 'Credenciais do Mercado Pago salvas.');
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/configuracoes/mercadopago');
         }
 
-        return $response->withHeader('Location', base_url('/admin/configuracoes/mercadopago'))->withStatus(302);
+        $this->gateways->save(
+            'mercadopago',
+            ($data['environment'] ?? 'sandbox') === 'production' ? 'production' : 'sandbox',
+            $data['access_token'] !== '' ? $data['access_token'] : null,
+            trim((string) ($data['public_key'] ?? '')) ?: null,
+            [],
+            isset($data['is_active'])
+        );
+
+        return $this->respondSaved($request, $response, true, 'Credenciais do Mercado Pago salvas.', '/admin/configuracoes/mercadopago');
     }
 
     public function email(Request $request, Response $response): Response
@@ -120,19 +128,20 @@ final class SettingsController
     {
         $data = (array) $request->getParsedBody();
 
-        if (csrf_verify($data['csrf_token'] ?? null)) {
-            $this->settings->set('smtp_host', trim((string) ($data['host'] ?? '')), 'string');
-            $this->settings->set('smtp_port', (int) ($data['port'] ?? 587), 'integer');
-            $this->settings->set('smtp_user', trim((string) ($data['user'] ?? '')), 'string');
-            if (!empty($data['pass'])) {
-                $this->settings->set('smtp_pass', $data['pass'], 'string');
-            }
-            $this->settings->set('smtp_from_email', trim((string) ($data['from_email'] ?? '')), 'string');
-            $this->settings->set('smtp_from_name', trim((string) ($data['from_name'] ?? '')), 'string');
-            flash_set('success', 'Configuração de e-mail atualizada.');
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/configuracoes/email');
         }
 
-        return $response->withHeader('Location', base_url('/admin/configuracoes/email'))->withStatus(302);
+        $this->settings->set('smtp_host', trim((string) ($data['host'] ?? '')), 'string');
+        $this->settings->set('smtp_port', (int) ($data['port'] ?? 587), 'integer');
+        $this->settings->set('smtp_user', trim((string) ($data['user'] ?? '')), 'string');
+        if (!empty($data['pass'])) {
+            $this->settings->set('smtp_pass', $data['pass'], 'string');
+        }
+        $this->settings->set('smtp_from_email', trim((string) ($data['from_email'] ?? '')), 'string');
+        $this->settings->set('smtp_from_name', trim((string) ($data['from_name'] ?? '')), 'string');
+
+        return $this->respondSaved($request, $response, true, 'Configuração de e-mail atualizada.', '/admin/configuracoes/email');
     }
 
     public function abandonedCart(Request $request, Response $response): Response
@@ -147,14 +156,15 @@ final class SettingsController
     {
         $data = (array) $request->getParsedBody();
 
-        if (csrf_verify($data['csrf_token'] ?? null)) {
-            $raw = $data['threshold_hours'] ?? 2;
-            $hours = $raw === 'custom' ? (int) ($data['threshold_hours_custom'] ?? 2) : (int) $raw;
-            $this->settings->set('abandoned_cart_threshold_hours', max(1, $hours), 'integer');
-            flash_set('success', 'Configuração de carrinho abandonado atualizada.');
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/configuracoes/carrinho-abandonado');
         }
 
-        return $response->withHeader('Location', base_url('/admin/configuracoes/carrinho-abandonado'))->withStatus(302);
+        $raw = $data['threshold_hours'] ?? 2;
+        $hours = $raw === 'custom' ? (int) ($data['threshold_hours_custom'] ?? 2) : (int) $raw;
+        $this->settings->set('abandoned_cart_threshold_hours', max(1, $hours), 'integer');
+
+        return $this->respondSaved($request, $response, true, 'Configuração de carrinho abandonado atualizada.', '/admin/configuracoes/carrinho-abandonado');
     }
 
     public function store(Request $request, Response $response): Response
@@ -178,30 +188,30 @@ final class SettingsController
     {
         $data = (array) $request->getParsedBody();
 
-        if (csrf_verify($data['csrf_token'] ?? null)) {
-            $this->settings->set('store_name', trim((string) ($data['store_name'] ?? '')), 'string');
-            $this->settings->set('whatsapp_number', preg_replace('/\D+/', '', (string) ($data['whatsapp_number'] ?? '')), 'string');
-            $this->settings->set('whatsapp_default_message', trim((string) ($data['whatsapp_default_message'] ?? '')), 'string');
-            $this->settings->set('store_email', trim((string) ($data['store_email'] ?? '')), 'string');
-            $this->settings->set('store_phone', trim((string) ($data['store_phone'] ?? '')), 'string');
-            $this->settings->set('store_address', trim((string) ($data['store_address'] ?? '')), 'string');
-            $this->settings->set('store_instagram', trim((string) ($data['store_instagram'] ?? '')), 'string');
-            $this->settings->set('store_facebook', trim((string) ($data['store_facebook'] ?? '')), 'string');
-
-            $logo = $this->storeUpload($request, 'logo');
-            if ($logo) {
-                $this->settings->set('store_logo', $logo, 'string');
-            }
-
-            $favicon = $this->storeUpload($request, 'favicon');
-            if ($favicon) {
-                $this->settings->set('store_favicon', $favicon, 'string');
-            }
-
-            flash_set('success', 'Dados da loja atualizados.');
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/configuracoes/loja');
         }
 
-        return $response->withHeader('Location', base_url('/admin/configuracoes/loja'))->withStatus(302);
+        $this->settings->set('store_name', trim((string) ($data['store_name'] ?? '')), 'string');
+        $this->settings->set('whatsapp_number', preg_replace('/\D+/', '', (string) ($data['whatsapp_number'] ?? '')), 'string');
+        $this->settings->set('whatsapp_default_message', trim((string) ($data['whatsapp_default_message'] ?? '')), 'string');
+        $this->settings->set('store_email', trim((string) ($data['store_email'] ?? '')), 'string');
+        $this->settings->set('store_phone', trim((string) ($data['store_phone'] ?? '')), 'string');
+        $this->settings->set('store_address', trim((string) ($data['store_address'] ?? '')), 'string');
+        $this->settings->set('store_instagram', trim((string) ($data['store_instagram'] ?? '')), 'string');
+        $this->settings->set('store_facebook', trim((string) ($data['store_facebook'] ?? '')), 'string');
+
+        $logo = $this->storeUpload($request, 'logo');
+        if ($logo) {
+            $this->settings->set('store_logo', $logo, 'string');
+        }
+
+        $favicon = $this->storeUpload($request, 'favicon');
+        if ($favicon) {
+            $this->settings->set('store_favicon', $favicon, 'string');
+        }
+
+        return $this->respondSaved($request, $response, true, 'Dados da loja atualizados.', '/admin/configuracoes/loja');
     }
 
     public function appearance(Request $request, Response $response): Response
@@ -217,13 +227,14 @@ final class SettingsController
     {
         $data = (array) $request->getParsedBody();
 
-        if (csrf_verify($data['csrf_token'] ?? null)) {
-            $this->settings->set('color_primary', $data['color_primary'] ?? '#a9762c', 'string');
-            $this->settings->set('color_secondary', $data['color_secondary'] ?? '#24231f', 'string');
-            flash_set('success', 'Aparência atualizada.');
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/configuracoes/aparencia');
         }
 
-        return $response->withHeader('Location', base_url('/admin/configuracoes/aparencia'))->withStatus(302);
+        $this->settings->set('color_primary', $data['color_primary'] ?? '#a9762c', 'string');
+        $this->settings->set('color_secondary', $data['color_secondary'] ?? '#24231f', 'string');
+
+        return $this->respondSaved($request, $response, true, 'Aparência atualizada.', '/admin/configuracoes/aparencia');
     }
 
     public function seo(Request $request, Response $response): Response
@@ -241,15 +252,16 @@ final class SettingsController
     {
         $data = (array) $request->getParsedBody();
 
-        if (csrf_verify($data['csrf_token'] ?? null)) {
-            $this->settings->set('seo_title', trim((string) ($data['seo_title'] ?? '')), 'string');
-            $this->settings->set('seo_meta_description', trim((string) ($data['seo_meta_description'] ?? '')), 'string');
-            $this->settings->set('google_analytics_id', trim((string) ($data['google_analytics_id'] ?? '')), 'string');
-            $this->settings->set('google_search_console', trim((string) ($data['google_search_console'] ?? '')), 'string');
-            flash_set('success', 'Configurações de SEO atualizadas.');
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/configuracoes/seo');
         }
 
-        return $response->withHeader('Location', base_url('/admin/configuracoes/seo'))->withStatus(302);
+        $this->settings->set('seo_title', trim((string) ($data['seo_title'] ?? '')), 'string');
+        $this->settings->set('seo_meta_description', trim((string) ($data['seo_meta_description'] ?? '')), 'string');
+        $this->settings->set('google_analytics_id', trim((string) ($data['google_analytics_id'] ?? '')), 'string');
+        $this->settings->set('google_search_console', trim((string) ($data['google_search_console'] ?? '')), 'string');
+
+        return $this->respondSaved($request, $response, true, 'Configurações de SEO atualizadas.', '/admin/configuracoes/seo');
     }
 
     public function operation(Request $request, Response $response): Response
@@ -265,13 +277,14 @@ final class SettingsController
     {
         $data = (array) $request->getParsedBody();
 
-        if (csrf_verify($data['csrf_token'] ?? null)) {
-            $this->settings->set('store_open', isset($data['store_open']), 'boolean');
-            $this->settings->set('maintenance_message', trim((string) ($data['maintenance_message'] ?? '')), 'string');
-            flash_set('success', 'Configuração de funcionamento atualizada.');
+        if (!csrf_verify($data['csrf_token'] ?? null)) {
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/configuracoes/funcionamento');
         }
 
-        return $response->withHeader('Location', base_url('/admin/configuracoes/funcionamento'))->withStatus(302);
+        $this->settings->set('store_open', isset($data['store_open']), 'boolean');
+        $this->settings->set('maintenance_message', trim((string) ($data['maintenance_message'] ?? '')), 'string');
+
+        return $this->respondSaved($request, $response, true, 'Configuração de funcionamento atualizada.', '/admin/configuracoes/funcionamento');
     }
 
     private function storeUpload(Request $request, string $field): ?string

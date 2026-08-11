@@ -44,6 +44,7 @@ return [
         $env->addFunction(new TwigFunction('featureEnabled', 'featureEnabled'));
         $env->addFunction(new TwigFunction('setting', 'setting'));
         $env->addFunction(new TwigFunction('base_url', 'base_url'));
+        $env->addFunction(new TwigFunction('current_path', 'current_path'));
         $env->addFunction(new TwigFunction('csrf_token', 'csrf_token'));
         $env->addFunction(new TwigFunction('cart_count', 'cart_count'));
         $env->addFunction(new TwigFunction('admin_can', 'admin_can'));

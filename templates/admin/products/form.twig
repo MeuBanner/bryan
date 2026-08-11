@@ -10,7 +10,7 @@
 {% endfor %}
 
 <div class="card">
-    <form method="post" enctype="multipart/form-data"
+    <form method="post" enctype="multipart/form-data" class="js-ajax-form"
           action="{{ product ? base_url('/admin/produtos/' ~ product.id) : base_url('/admin/produtos') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 

@@ -10,7 +10,7 @@
 {% endfor %}
 
 <div class="card">
-    <form method="post"
+    <form method="post" class="js-ajax-form"
           action="{{ transaction ? base_url('/admin/financeiro/' ~ transaction.id) : base_url('/admin/financeiro') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 

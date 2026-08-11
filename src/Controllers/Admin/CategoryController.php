@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Repositories\CategoryRepository;
+use App\Support\AjaxRespondTrait;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\Twig;
 
 final class CategoryController
 {
+    use AjaxRespondTrait;
+
     public function __construct(
         private readonly Twig $view,
         private readonly CategoryRepository $categories,
@@ -60,20 +63,16 @@ final class CategoryController
     private function save(Request $request, Response $response, ?int $id): Response
     {
         $data = (array) $request->getParsedBody();
+        $formRedirect = $id ? "/admin/categorias/$id/editar" : '/admin/categorias/nova';
 
         if (!csrf_verify($data['csrf_token'] ?? null)) {
-            flash_set('error', 'Sessão expirada, tente novamente.');
-
-            return $response->withHeader('Location', base_url('/admin/categorias'))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Sessão expirada, tente novamente.', '/admin/categorias');
         }
 
         $name = trim((string) ($data['name'] ?? ''));
 
         if ($name === '') {
-            flash_set('error', 'Informe o nome da categoria.');
-            $redirect = $id ? "/admin/categorias/$id/editar" : '/admin/categorias/nova';
-
-            return $response->withHeader('Location', base_url($redirect))->withStatus(302);
+            return $this->respondSaved($request, $response, false, 'Informe o nome da categoria.', $formRedirect);
         }
 
         $slug = trim((string) ($data['slug'] ?? '')) ?: slugify($name);
@@ -89,13 +88,13 @@ final class CategoryController
 
         if ($id) {
             $this->categories->update($id, $payload);
-            flash_set('success', 'Categoria atualizada.');
-        } else {
-            $this->categories->create($payload);
-            flash_set('success', 'Categoria criada.');
+
+            return $this->respondSaved($request, $response, true, 'Categoria atualizada.', '/admin/categorias');
         }
 
-        return $response->withHeader('Location', base_url('/admin/categorias'))->withStatus(302);
+        $newId = $this->categories->create($payload);
+
+        return $this->respondSaved($request, $response, true, 'Categoria criada.', '/admin/categorias', "/admin/categorias/$newId/editar");
     }
 
     public function destroy(Request $request, Response $response, array $args): Response
