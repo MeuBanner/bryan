@@ -388,8 +388,17 @@ a { color: inherit; text-decoration: none; }
 
 /* Banner slider */
 .hero-slider { border-bottom: 1px solid var(--color-border); }
-.hero-slide { position: relative; }
-.hero-slide img { width: 100%; max-height: 460px; object-fit: cover; display: block; }
-.hero-slide .caption { position: absolute; left: 0; bottom: 0; padding: 30px; background: linear-gradient(0deg, rgba(0,0,0,.55), transparent); color: #fff; width: 100%; }
+.hero-slide { position: relative; height: 420px; overflow: hidden; }
+.hero-slide picture { display: block; width: 100%; height: 100%; }
+.hero-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-slide .caption { position: absolute; left: 0; bottom: 0; padding: 30px; background: linear-gradient(0deg, rgba(0,0,0,.6), transparent); color: #fff; width: 100%; box-sizing: border-box; max-height: 100%; overflow: hidden; }
 .hero-slide .caption h2 { margin: 0 0 6px; font-size: 1.6rem; }
 .hero-slide .caption p { margin: 0 0 12px; opacity: .9; }
+
+@media (max-width: 600px) {
+  .hero-slide { height: 280px; }
+  .hero-slide .caption { padding: 16px; }
+  .hero-slide .caption h2 { font-size: 1.1rem; margin-bottom: 4px; }
+  .hero-slide .caption p { font-size: .8rem; margin-bottom: 10px; }
+  .hero-slide .caption .btn { padding: 8px 14px; font-size: .85rem; }
+}
