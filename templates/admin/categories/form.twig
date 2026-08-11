@@ -1,0 +1,46 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}{{ category ? 'Editar categoria' : 'Nova categoria' }}{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>{{ category ? 'Editar categoria' : 'Nova categoria' }}</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<div class="card">
+    <form method="post" action="{{ category ? base_url('/admin/categorias/' ~ category.id) : base_url('/admin/categorias') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-row">
+            <label>Nome</label>
+            <input type="text" name="name" value="{{ category.name ?? '' }}" required>
+        </div>
+        <div class="form-row">
+            <label>Slug (URL amigável, opcional)</label>
+            <input type="text" name="slug" value="{{ category.slug ?? '' }}" placeholder="gerado automaticamente se vazio">
+        </div>
+        <div class="form-row">
+            <label>Descrição</label>
+            <textarea name="description" rows="3">{{ category.description ?? '' }}</textarea>
+        </div>
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Status</label>
+                <select name="status">
+                    <option value="active" {{ (category.status ?? 'active') == 'active' ? 'selected' : '' }}>Ativo</option>
+                    <option value="inactive" {{ (category.status ?? '') == 'inactive' ? 'selected' : '' }}>Inativo</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label>Ordem</label>
+                <input type="number" name="sort_order" value="{{ category.sort_order ?? 0 }}">
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a href="{{ base_url('/admin/categorias') }}" class="btn">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %} — {{ setting('store_name', 'Loja de Facas') }}</title>
+    <link rel="stylesheet" href="{{ base_url('/assets/css/admin.css') }}">
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <div class="brand">{{ setting('store_name', 'Loja de Facas') }}</div>
+        <a href="{{ base_url('/admin') }}">Dashboard</a>
+
+        <div class="group-label">Catálogo</div>
+        <a href="{{ base_url('/admin/categorias') }}">Categorias</a>
+        <a href="{{ base_url('/admin/produtos') }}">Produtos</a>
+
+        <div class="group-label">Vendas</div>
+        <a href="{{ base_url('/admin/pedidos') }}">Pedidos</a>
+        <a href="{{ base_url('/admin/cupons') }}">Cupons</a>
+        <a href="{{ base_url('/admin/carrinhos-abandonados') }}">Carrinhos abandonados</a>
+
+        <div class="group-label">Configurações</div>
+        <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}">Funcionalidades</a>
+        <a href="{{ base_url('/admin/configuracoes/loja') }}">Dados da loja</a>
+        <a href="{{ base_url('/admin/configuracoes/cliente') }}">Identificação do cliente</a>
+        <a href="{{ base_url('/admin/configuracoes/frete') }}">Frete</a>
+        <a href="{{ base_url('/admin/configuracoes/pix') }}">Pix</a>
+        <a href="{{ base_url('/admin/configuracoes/mercadopago') }}">Mercado Pago</a>
+        <a href="{{ base_url('/admin/configuracoes/carrinho-abandonado') }}">Carrinho abandonado</a>
+        <a href="{{ base_url('/admin/configuracoes/email') }}">E-mail</a>
+
+        <form method="post" action="{{ base_url('/admin/logout') }}" style="padding: 16px 20px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm" style="width:100%;">Sair</button>
+        </form>
+    </aside>
+
+    <main class="admin-main">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

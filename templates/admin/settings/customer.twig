@@ -1,0 +1,30 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Identificação do cliente{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Identificação do cliente</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+{% if not featureEnabled('customer_data_enabled') %}
+    <div class="alert alert-error">
+        Esta funcionalidade está desativada. Ative "Cadastro de cliente" em
+        <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}">Funcionalidades</a> para exigir estes dados no pedido.
+    </div>
+{% endif %}
+
+<div class="card">
+    <p>Defina quais campos são obrigatórios antes do cliente finalizar o pedido pelo WhatsApp.</p>
+    <form method="post" action="{{ base_url('/admin/configuracoes/cliente') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row"><label><input type="checkbox" name="field_name" value="1" {{ requiredFields.name ? 'checked' : '' }}> Nome obrigatório</label></div>
+        <div class="form-row"><label><input type="checkbox" name="field_whatsapp" value="1" {{ requiredFields.whatsapp ? 'checked' : '' }}> WhatsApp obrigatório</label></div>
+        <div class="form-row"><label><input type="checkbox" name="field_email" value="1" {{ requiredFields.email ? 'checked' : '' }}> E-mail obrigatório</label></div>
+        <div class="form-row"><label><input type="checkbox" name="field_note" value="1" {{ requiredFields.note ? 'checked' : '' }}> Observação obrigatória</label></div>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+</div>
+{% endblock %}

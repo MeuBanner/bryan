@@ -1,0 +1,49 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Cupons{% endblock %}
+
+{% block content %}
+<div class="admin-topbar">
+    <h1>Cupons</h1>
+    <a href="{{ base_url('/admin/cupons/novo') }}" class="btn btn-primary">Novo cupom</a>
+</div>
+
+{% if not featureEnabled('coupon_enabled') %}
+    <div class="alert alert-error">
+        A funcionalidade de cupons está desativada. Ative em
+        <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}">Configurações &gt; Funcionalidades</a>
+        para que os clientes possam usá-los no carrinho.
+    </div>
+{% endif %}
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<table class="data-table">
+    <thead><tr><th>Código</th><th>Desconto</th><th>Validade</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for coupon in result.items %}
+        <tr>
+            <td>{{ coupon.code }}</td>
+            <td>
+                {% if coupon.discount_type == 'percentage' %}{{ coupon.percentage_value }}%{% else %}{{ coupon.fixed_value|money }}{% endif %}
+            </td>
+            <td>
+                {{ coupon.starts_at ? coupon.starts_at|date('d/m/Y') : '—' }} a {{ coupon.ends_at ? coupon.ends_at|date('d/m/Y') : '—' }}
+            </td>
+            <td><span class="badge badge-{{ coupon.status == 'active' ? 'active' : 'inactive' }}">{{ coupon.status == 'active' ? 'Ativo' : 'Inativo' }}</span></td>
+            <td>
+                <a href="{{ base_url('/admin/cupons/' ~ coupon.id ~ '/editar') }}" class="btn btn-sm">Editar</a>
+                <form method="post" action="{{ base_url('/admin/cupons/' ~ coupon.id ~ '/excluir') }}" style="display:inline;" onsubmit="return confirm('Excluir este cupom?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5">Nenhum cupom cadastrado.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Pix{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Pagamento via Pix</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+{% if not featureEnabled('pix_enabled') %}
+    <div class="alert alert-error">
+        Esta funcionalidade está desativada. Ative "Pagamento via Pix" em
+        <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}">Funcionalidades</a>.
+    </div>
+{% endif %}
+
+<div class="card">
+    <p>
+        A estrutura de banco (status de pagamento, QR code, transação, expiração) já está pronta para receber
+        Pix via Mercado Pago, Asaas, Efí ou outro gateway. Configure as credenciais do provedor escolhido em
+        <a href="{{ base_url('/admin/configuracoes/mercadopago') }}">Mercado Pago</a> quando for ativar a cobrança automática.
+    </p>
+</div>
+{% endblock %}

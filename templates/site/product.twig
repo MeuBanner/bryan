@@ -1,0 +1,45 @@
+{% extends 'site/layout.twig' %}
+
+{% block title %}{{ product.name }} — {{ setting('store_name', 'Loja de Facas') }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="product-detail">
+        <div class="product-gallery">
+            {% if images and images|length > 0 %}
+                <img src="{{ base_url(images[0].path) }}" alt="{{ product.name }}">
+            {% else %}
+                Sem imagem
+            {% endif %}
+        </div>
+        <div>
+            {% if category %}<a href="{{ base_url('/categoria/' ~ category.slug) }}" class="chip">{{ category.name }}</a>{% endif %}
+            <h1>{{ product.name }}</h1>
+
+            {% if product.promo_price %}
+                <p><span class="price-old">{{ product.price|money }}</span> <span class="price">{{ product.promo_price|money }}</span></p>
+            {% else %}
+                <p class="price">{{ product.price|money }}</p>
+            {% endif %}
+
+            {% if product.description %}
+                <p>{{ product.description }}</p>
+            {% endif %}
+
+            {% if product.manage_stock and product.stock_quantity < 1 %}
+                <p class="alert alert-error">Produto esgotado no momento.</p>
+            {% else %}
+                <form method="post" action="{{ base_url('/carrinho/itens') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                    <div class="form-row" style="max-width:120px;">
+                        <label>Quantidade</label>
+                        <input type="number" name="quantity" value="1" min="1" {% if product.manage_stock %}max="{{ product.stock_quantity }}"{% endif %}>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Adicionar ao carrinho</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

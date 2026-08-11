@@ -1,0 +1,33 @@
+{% extends 'site/layout.twig' %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1>{{ setting('store_name', 'Loja de Facas') }}</h1>
+        <p>Facas profissionais selecionadas, com atendimento direto pelo WhatsApp.</p>
+        <a href="{{ base_url('/loja') }}" class="btn btn-primary">Ver catálogo</a>
+    </div>
+</section>
+
+<div class="container">
+    {% if categories %}
+    <div class="categories-bar">
+        {% for category in categories %}
+            <a href="{{ base_url('/categoria/' ~ category.slug) }}" class="chip">{{ category.name }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <h2 class="section-title">Produtos</h2>
+
+    {% if products %}
+    <div class="grid-products">
+        {% for product in products %}
+            {% include 'site/_product_card.twig' %}
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="empty-state">Nenhum produto cadastrado ainda.</div>
+    {% endif %}
+</div>
+{% endblock %}

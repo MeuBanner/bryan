@@ -1,0 +1,52 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}E-mail{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Recuperação por e-mail (SMTP)</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+{% if not featureEnabled('email_recovery_enabled') %}
+    <div class="alert alert-error">
+        Esta funcionalidade está desativada. Ative "Recuperação via e-mail" em
+        <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}">Funcionalidades</a>.
+        O envio automático ainda não está implementado nesta versão — apenas a configuração fica preparada.
+    </div>
+{% endif %}
+
+<div class="card">
+    <form method="post" action="{{ base_url('/admin/configuracoes/email') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Servidor SMTP</label>
+                <input type="text" name="host" value="{{ smtp.host }}">
+            </div>
+            <div class="form-row">
+                <label>Porta</label>
+                <input type="number" name="port" value="{{ smtp.port }}">
+            </div>
+            <div class="form-row">
+                <label>Usuário</label>
+                <input type="text" name="user" value="{{ smtp.user }}">
+            </div>
+            <div class="form-row">
+                <label>Senha</label>
+                <input type="password" name="pass" placeholder="deixe em branco para manter">
+            </div>
+            <div class="form-row">
+                <label>E-mail remetente</label>
+                <input type="email" name="from_email" value="{{ smtp.from_email }}">
+            </div>
+            <div class="form-row">
+                <label>Nome do remetente</label>
+                <input type="text" name="from_name" value="{{ smtp.from_name }}">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Pedidos{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Pedidos</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<table class="data-table">
+    <thead><tr><th>Número</th><th>Cliente</th><th>Total</th><th>Status</th><th>Data</th><th></th></tr></thead>
+    <tbody>
+    {% for order in result.items %}
+        <tr>
+            <td>{{ order.order_number }}</td>
+            <td>{{ order.customer_name ?: '—' }}{% if order.customer_whatsapp %} ({{ order.customer_whatsapp }}){% endif %}</td>
+            <td>{{ order.total|money }}</td>
+            <td><span class="badge badge-active">{{ order.status }}</span></td>
+            <td>{{ order.created_at }}</td>
+            <td><a href="{{ base_url('/admin/pedidos/' ~ order.id) }}">Ver</a></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6">Nenhum pedido ainda.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% if result.pages > 1 %}
+<div style="margin-top:16px;">
+    {% for p in 1..result.pages %}
+        <a href="{{ base_url('/admin/pedidos') }}?page={{ p }}" class="btn btn-sm {{ p == result.page ? 'btn-primary' : '' }}">{{ p }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

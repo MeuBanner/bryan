@@ -1,0 +1,37 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Dashboard</h1></div>
+
+<div class="stat-grid">
+    <div class="stat-card"><div class="value">{{ stats.products }}</div><div class="label">Produtos</div></div>
+    <div class="stat-card"><div class="value">{{ stats.categories }}</div><div class="label">Categorias</div></div>
+    <div class="stat-card"><div class="value">{{ stats.orders }}</div><div class="label">Pedidos</div></div>
+    <div class="stat-card"><div class="value">{{ stats.orders_today }}</div><div class="label">Pedidos hoje</div></div>
+    <div class="stat-card"><div class="value">{{ stats.abandoned_carts }}</div><div class="label">Carrinhos abandonados</div></div>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0;">Pedidos recentes</h2>
+    {% if recentOrders %}
+    <table class="data-table">
+        <thead><tr><th>Número</th><th>Cliente</th><th>Total</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for order in recentOrders %}
+            <tr>
+                <td>{{ order.order_number }}</td>
+                <td>{{ order.customer_name ?: '—' }}</td>
+                <td>{{ order.total|money }}</td>
+                <td><span class="badge badge-active">{{ order.status }}</span></td>
+                <td><a href="{{ base_url('/admin/pedidos/' ~ order.id) }}">Ver</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>Nenhum pedido ainda.</p>
+    {% endif %}
+</div>
+{% endblock %}

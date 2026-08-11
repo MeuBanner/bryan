@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ setting('store_name', 'Loja de Facas') }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ base_url('/assets/css/site.css') }}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container bar">
+        <a href="{{ base_url('/') }}" class="brand">{{ setting('store_name', 'Loja de Facas') }}</a>
+        <nav class="nav-links">
+            <a href="{{ base_url('/loja') }}">Loja</a>
+            <a href="{{ base_url('/carrinho') }}">Carrinho{% if cart_count is defined and cart_count > 0 %} ({{ cart_count }}){% endif %}</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        &copy; {{ "now"|date("Y") }} {{ setting('store_name', 'Loja de Facas') }}
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Funcionalidades{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Funcionalidades</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<div class="card">
+    <h2 style="margin-top:0;">Núcleo do sistema (sempre ativo)</h2>
+    {% for feature in core %}
+        <div class="feature-row">
+            <div>
+                <div class="name">{{ feature.name }}</div>
+                <div class="desc">{{ feature.description }}</div>
+            </div>
+            <span class="badge badge-active">Ativo</span>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0;">Funcionalidades opcionais</h2>
+    {% for feature in optional %}
+        <div class="feature-row">
+            <div>
+                <div class="name">{{ feature.name }}</div>
+                <div class="desc">{{ feature.description }}</div>
+                {% if feature.config_path and feature.enabled %}
+                    <a href="{{ base_url(feature.config_path) }}" style="font-size:.82rem;">Configurar &rsaquo;</a>
+                {% endif %}
+            </div>
+            <form method="post" action="{{ base_url('/admin/configuracoes/funcionalidades/' ~ feature.key ~ '/toggle') }}"
+                  onchange="this.submit()">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="enabled" value="{{ feature.enabled ? '0' : '1' }}">
+                <label class="switch">
+                    <input type="checkbox" onclick="this.form.enabled.value = this.checked ? '1' : '0'; this.form.submit();" {{ feature.enabled ? 'checked' : '' }}>
+                    <span class="slider"></span>
+                </label>
+            </form>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0;">Modo de finalização (checkout)</h2>
+    <form method="post" action="{{ base_url('/admin/configuracoes/checkout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row" style="max-width:360px;">
+            <select name="checkout_mode">
+                <option value="whatsapp" {{ checkoutMode == 'whatsapp' ? 'selected' : '' }}>WhatsApp</option>
+                <option value="whatsapp_payment" {{ checkoutMode == 'whatsapp_payment' ? 'selected' : '' }}>WhatsApp + pagamento</option>
+                <option value="online" {{ checkoutMode == 'online' ? 'selected' : '' }}>Checkout online (reservado)</option>
+            </select>
+            <div class="hint">
+                "WhatsApp + pagamento" e "Checkout online" só têm efeito quando Pix/Mercado Pago (ou o checkout online) estiverem ativos acima;
+                caso contrário o sistema usa automaticamente o modo WhatsApp.
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+</div>
+{% endblock %}

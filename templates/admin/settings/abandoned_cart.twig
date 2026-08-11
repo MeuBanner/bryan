@@ -1,0 +1,41 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Carrinho abandonado{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Recuperação de carrinho abandonado</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+{% if not featureEnabled('abandoned_cart_enabled') %}
+    <div class="alert alert-error">
+        Esta funcionalidade está desativada. Ative "Recuperação de carrinho" em
+        <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}">Funcionalidades</a>.
+    </div>
+{% endif %}
+
+<div class="card">
+    <p>Carrinhos ativos sem atividade além deste período passam a aparecer em
+        <a href="{{ base_url('/admin/carrinhos-abandonados') }}">Carrinhos abandonados</a>.
+        Rode <code>php database/mark_abandoned.php</code> periodicamente (cron/tarefa agendada) para atualizar a lista.</p>
+    <form method="post" action="{{ base_url('/admin/configuracoes/carrinho-abandonado') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row" style="max-width:280px;">
+            <label>Considerar abandonado após</label>
+            <select name="threshold_hours" id="threshold_select" onchange="document.getElementById('threshold_custom').style.display = this.value === 'custom' ? 'block' : 'none';">
+                {% for h in [1, 2, 6, 12, 24] %}
+                    <option value="{{ h }}" {{ thresholdHours == h ? 'selected' : '' }}>{{ h }} hora{{ h > 1 ? 's' : '' }}</option>
+                {% endfor %}
+                <option value="custom" {{ thresholdHours not in [1, 2, 6, 12, 24] ? 'selected' : '' }}>Personalizado</option>
+            </select>
+        </div>
+        <div class="form-row" id="threshold_custom" style="max-width:280px; display:{{ thresholdHours not in [1, 2, 6, 12, 24] ? 'block' : 'none' }};">
+            <label>Horas personalizadas</label>
+            <input type="number" min="1" name="threshold_hours_custom" value="{{ thresholdHours }}">
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+</div>
+{% endblock %}

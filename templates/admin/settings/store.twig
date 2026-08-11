@@ -1,0 +1,26 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Dados da loja{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Dados da loja</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<div class="card">
+    <form method="post" action="{{ base_url('/admin/configuracoes/loja') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row">
+            <label>Nome da loja</label>
+            <input type="text" name="store_name" value="{{ storeName }}">
+        </div>
+        <div class="form-row">
+            <label>WhatsApp da loja (com DDI e DDD, apenas números)</label>
+            <input type="text" name="whatsapp_number" value="{{ whatsappNumber }}" placeholder="5511999999999">
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+</div>
+{% endblock %}

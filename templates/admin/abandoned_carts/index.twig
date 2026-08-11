@@ -1,0 +1,33 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Carrinhos abandonados{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Carrinhos abandonados</h1></div>
+
+{% if not featureEnabled('abandoned_cart_enabled') %}
+    <div class="alert alert-error">
+        A recuperação de carrinho está desativada. Ative em
+        <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}">Funcionalidades</a>.
+    </div>
+{% endif %}
+
+<table class="data-table">
+    <thead><tr><th>Cliente</th><th>Itens</th><th>Total</th><th>Última atividade</th></tr></thead>
+    <tbody>
+    {% for cart in result.items %}
+        <tr>
+            <td>
+                {{ cart.customer_name ?: 'Visitante' }}
+                {% if cart.customer_whatsapp %}<br><span class="hint">{{ cart.customer_whatsapp }}</span>{% endif %}
+            </td>
+            <td>{{ cart.items|length }} item(ns)</td>
+            <td>{{ cart.total|money }}</td>
+            <td>{{ cart.last_activity_at }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="4">Nenhum carrinho abandonado registrado.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Admin</title>
+    <link rel="stylesheet" href="{{ base_url('/assets/css/admin.css') }}">
+</head>
+<body>
+<div class="login-shell">
+    <div class="login-box">
+        <h1>Acesso ao painel</h1>
+
+        {% for f in flash %}
+            <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+        {% endfor %}
+
+        <form method="post" action="{{ base_url('/admin/login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-row">
+                <label>E-mail</label>
+                <input type="email" name="email" required autofocus>
+            </div>
+            <div class="form-row">
+                <label>Senha</label>
+                <input type="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Entrar</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

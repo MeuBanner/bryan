@@ -1,0 +1,54 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Mercado Pago{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Mercado Pago</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+{% if not featureEnabled('mercadopago_enabled') %}
+    <div class="alert alert-error">
+        Esta funcionalidade está desativada. Ative "Mercado Pago" em
+        <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}">Funcionalidades</a>.
+    </div>
+{% endif %}
+
+<div class="card">
+    <p class="hint">O Access Token nunca é exibido novamente após salvo — fica armazenado cifrado no banco de dados.</p>
+    <form method="post" action="{{ base_url('/admin/configuracoes/mercadopago') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Ambiente</label>
+                <select name="environment">
+                    <option value="sandbox" {{ (config.environment ?? 'sandbox') == 'sandbox' ? 'selected' : '' }}>Sandbox (testes)</option>
+                    <option value="production" {{ (config.environment ?? '') == 'production' ? 'selected' : '' }}>Produção</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label><input type="checkbox" name="is_active" value="1" {{ (config.is_active ?? false) ? 'checked' : '' }}> Credenciais ativas</label>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <label>Public Key</label>
+            <input type="text" name="public_key" value="{{ config.public_key ?? '' }}">
+        </div>
+        <div class="form-row">
+            <label>Access Token</label>
+            <input type="password" name="access_token" value="" placeholder="{{ config.access_token ? '•••••••• (salvo — deixe em branco para manter)' : 'Cole seu Access Token' }}">
+        </div>
+
+        <div class="form-row">
+            <label>URL de Webhook (configure no painel do Mercado Pago)</label>
+            <input type="text" value="{{ base_url('/webhooks/mercadopago') }}" readonly onclick="this.select()">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+</div>
+{% endblock %}

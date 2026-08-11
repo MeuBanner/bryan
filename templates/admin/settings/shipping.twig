@@ -1,0 +1,35 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}Frete{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>Cálculo de frete</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+{% if not featureEnabled('shipping_enabled') %}
+    <div class="alert alert-error">
+        Esta funcionalidade está desativada. Ative "Cálculo de frete" em
+        <a href="{{ base_url('/admin/configuracoes/funcionalidades') }}">Funcionalidades</a> para exibi-la no carrinho.
+    </div>
+{% endif %}
+
+<div class="card">
+    <p>Peso e dimensões já são cadastrados por produto. Escolha o provedor de frete quando for integrar:</p>
+    <form method="post" action="{{ base_url('/admin/configuracoes/frete') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row" style="max-width:320px;">
+            <label>Provedor</label>
+            <select name="shipping_provider">
+                <option value="none" {{ provider == 'none' ? 'selected' : '' }}>Nenhum (indisponível para o cliente)</option>
+                <option value="correios" {{ provider == 'correios' ? 'selected' : '' }}>Correios (reservado)</option>
+                <option value="melhorenvio" {{ provider == 'melhorenvio' ? 'selected' : '' }}>Melhor Envio (reservado)</option>
+            </select>
+            <div class="hint">As integrações reais dos Correios/Melhor Envio ainda não estão implementadas nesta versão.</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+</div>
+{% endblock %}

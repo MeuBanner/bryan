@@ -1,0 +1,20 @@
+<a class="card" href="{{ base_url('/produto/' ~ product.slug) }}">
+    <div class="card-media">
+        {% if product.image %}
+            <img src="{{ base_url(product.image) }}" alt="{{ product.name }}">
+        {% else %}
+            Sem imagem
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <h3>{{ product.name }}</h3>
+        <div>
+            {% if product.promo_price %}
+                <span class="price-old">{{ product.price|money }}</span>
+                <span class="price">{{ product.promo_price|money }}</span>
+            {% else %}
+                <span class="price">{{ product.price|money }}</span>
+            {% endif %}
+        </div>
+    </div>
+</a>

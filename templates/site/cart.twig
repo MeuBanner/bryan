@@ -1,0 +1,88 @@
+{% extends 'site/layout.twig' %}
+
+{% block title %}Carrinho — {{ setting('store_name', 'Loja de Facas') }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="section-title">Seu carrinho</h1>
+
+    {% for f in flash %}
+        <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+    {% endfor %}
+
+    {% if cart.items %}
+        <table class="cart-table">
+            <thead>
+                <tr><th>Produto</th><th>Preço</th><th>Qtd.</th><th>Subtotal</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for item in cart.items %}
+                <tr>
+                    <td><a href="{{ base_url('/produto/' ~ item.slug) }}">{{ item.name }}</a></td>
+                    <td>{{ item.price|money }}</td>
+                    <td>
+                        <form method="post" action="{{ base_url('/carrinho/itens/' ~ item.id ~ '/atualizar') }}" style="display:flex; gap:6px;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1">
+                            <button type="submit" class="btn">Atualizar</button>
+                        </form>
+                    </td>
+                    <td>{{ item.subtotal|money }}</td>
+                    <td>
+                        <form method="post" action="{{ base_url('/carrinho/itens/' ~ item.id ~ '/remover') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger">Remover</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        {% if featureEnabled('coupon_enabled') %}
+        <div>
+            {% if cart.coupon_id %}
+                <form method="post" action="{{ base_url('/carrinho/cupom/remover') }}" class="coupon-box">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <span class="chip active">Cupom aplicado</span>
+                    <button type="submit" class="btn btn-danger">Remover cupom</button>
+                </form>
+            {% else %}
+                <form method="post" action="{{ base_url('/carrinho/cupom') }}" class="coupon-box">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="text" name="code" placeholder="Digite seu cupom">
+                    <button type="submit" class="btn">APLICAR</button>
+                </form>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if featureEnabled('shipping_enabled') %}
+        <div class="form-row" style="max-width:320px;">
+            <label>CEP</label>
+            <div style="display:flex; gap:8px;">
+                <input type="text" placeholder="00000-000" disabled>
+                <button class="btn" disabled title="Configure um provedor de frete no admin">CALCULAR FRETE</button>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="cart-summary">
+            <div class="summary-row"><span>Subtotal</span><span>{{ cart.subtotal|money }}</span></div>
+            {% if cart.discount_total > 0 %}
+                <div class="summary-row"><span>Desconto</span><span>-{{ cart.discount_total|money }}</span></div>
+            {% endif %}
+            {% if cart.shipping_total > 0 %}
+                <div class="summary-row"><span>Frete</span><span>{{ cart.shipping_total|money }}</span></div>
+            {% endif %}
+            <div class="summary-row total"><span>Total</span><span>{{ cart.total|money }}</span></div>
+            <a href="{{ base_url('/finalizar-pedido') }}" class="btn btn-primary btn-block">Finalizar via WhatsApp</a>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>Seu carrinho está vazio.</p>
+            <a href="{{ base_url('/loja') }}" class="btn btn-primary">Ir para a loja</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

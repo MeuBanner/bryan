@@ -1,0 +1,107 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}{{ coupon ? 'Editar cupom' : 'Novo cupom' }}{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>{{ coupon ? 'Editar cupom' : 'Novo cupom' }}</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<div class="card">
+    <form method="post" action="{{ coupon ? base_url('/admin/cupons/' ~ coupon.id) : base_url('/admin/cupons') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Código</label>
+                <input type="text" name="code" value="{{ coupon.code ?? '' }}" required style="text-transform:uppercase;">
+            </div>
+            <div class="form-row">
+                <label>Status</label>
+                <select name="status">
+                    <option value="active" {{ (coupon.status ?? 'active') == 'active' ? 'selected' : '' }}>Ativo</option>
+                    <option value="inactive" {{ (coupon.status ?? '') == 'inactive' ? 'selected' : '' }}>Inativo</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <label>Descrição</label>
+            <input type="text" name="description" value="{{ coupon.description ?? '' }}">
+        </div>
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Tipo de desconto</label>
+                <select name="discount_type" id="discount_type" onchange="toggleDiscountFields()">
+                    <option value="percentage" {{ (coupon.discount_type ?? 'percentage') == 'percentage' ? 'selected' : '' }}>Percentual</option>
+                    <option value="fixed" {{ (coupon.discount_type ?? '') == 'fixed' ? 'selected' : '' }}>Valor fixo</option>
+                </select>
+            </div>
+            <div class="form-row" id="field_percentage">
+                <label>Percentual (%)</label>
+                <input type="number" step="0.01" name="percentage_value" value="{{ coupon.percentage_value ?? '' }}">
+            </div>
+            <div class="form-row" id="field_fixed">
+                <label>Valor fixo (R$)</label>
+                <input type="number" step="0.01" name="fixed_value" value="{{ coupon.fixed_value ?? '' }}">
+            </div>
+            <div class="form-row">
+                <label>Valor mínimo do pedido</label>
+                <input type="number" step="0.01" name="min_order_value" value="{{ coupon.min_order_value ?? '' }}">
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Data inicial</label>
+                <input type="datetime-local" name="starts_at" value="{{ coupon.starts_at ?? '' }}">
+            </div>
+            <div class="form-row">
+                <label>Data final</label>
+                <input type="datetime-local" name="ends_at" value="{{ coupon.ends_at ?? '' }}">
+            </div>
+            <div class="form-row">
+                <label>Limite de utilizações</label>
+                <input type="number" name="usage_limit" value="{{ coupon.usage_limit ?? '' }}">
+            </div>
+            <div class="form-row">
+                <label>Limite por cliente</label>
+                <input type="number" name="usage_limit_per_customer" value="{{ coupon.usage_limit_per_customer ?? '' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <label>Produtos específicos (opcional — vazio = todos)</label>
+            <select name="product_ids[]" multiple size="6">
+                {% for product in products %}
+                    <option value="{{ product.id }}" {{ product.id in selectedProducts ? 'selected' : '' }}>{{ product.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label>Categorias específicas (opcional — vazio = todas)</label>
+            <select name="category_ids[]" multiple size="6">
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {{ category.id in selectedCategories ? 'selected' : '' }}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a href="{{ base_url('/admin/cupons') }}" class="btn">Cancelar</a>
+    </form>
+</div>
+
+<script>
+function toggleDiscountFields() {
+    var type = document.getElementById('discount_type').value;
+    document.getElementById('field_percentage').style.display = type === 'percentage' ? 'block' : 'none';
+    document.getElementById('field_fixed').style.display = type === 'fixed' ? 'block' : 'none';
+}
+toggleDiscountFields();
+</script>
+{% endblock %}

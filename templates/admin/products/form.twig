@@ -1,0 +1,116 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}{{ product ? 'Editar produto' : 'Novo produto' }}{% endblock %}
+
+{% block content %}
+<div class="admin-topbar"><h1>{{ product ? 'Editar produto' : 'Novo produto' }}</h1></div>
+
+{% for f in flash %}
+    <div class="alert alert-{{ f.type == 'error' ? 'error' : 'success' }}">{{ f.message }}</div>
+{% endfor %}
+
+<div class="card">
+    <form method="post" enctype="multipart/form-data"
+          action="{{ product ? base_url('/admin/produtos/' ~ product.id) : base_url('/admin/produtos') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-row">
+            <label>Nome</label>
+            <input type="text" name="name" value="{{ product.name ?? '' }}" required>
+        </div>
+        <div class="form-row">
+            <label>Slug (URL amigável, opcional)</label>
+            <input type="text" name="slug" value="{{ product.slug ?? '' }}" placeholder="gerado automaticamente se vazio">
+        </div>
+        <div class="form-row">
+            <label>Descrição</label>
+            <textarea name="description" rows="4">{{ product.description ?? '' }}</textarea>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Categoria</label>
+                <select name="category_id">
+                    <option value="">Sem categoria</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {{ (product.category_id ?? null) == category.id ? 'selected' : '' }}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <label>SKU</label>
+                <input type="text" name="sku" value="{{ product.sku ?? '' }}">
+            </div>
+            <div class="form-row">
+                <label>Status</label>
+                <select name="status">
+                    <option value="active" {{ (product.status ?? 'active') == 'active' ? 'selected' : '' }}>Ativo</option>
+                    <option value="inactive" {{ (product.status ?? '') == 'inactive' ? 'selected' : '' }}>Inativo</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Preço</label>
+                <input type="number" step="0.01" name="price" value="{{ product.price ?? '' }}" required>
+            </div>
+            <div class="form-row">
+                <label>Preço promocional</label>
+                <input type="number" step="0.01" name="promo_price" value="{{ product.promo_price ?? '' }}">
+            </div>
+            <div class="form-row">
+                <label>Estoque</label>
+                <input type="number" name="stock_quantity" value="{{ product.stock_quantity ?? 0 }}">
+            </div>
+            <div class="form-row">
+                <label><input type="checkbox" name="manage_stock" value="1" {{ (product.manage_stock ?? 1) ? 'checked' : '' }}> Controlar estoque</label>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="hint">Peso e dimensões ficam reservados para o cálculo de frete (item desativado por padrão).</div>
+        </div>
+        <div class="form-grid">
+            <div class="form-row">
+                <label>Peso (kg)</label>
+                <input type="number" step="0.001" name="weight" value="{{ product.weight ?? '' }}">
+            </div>
+            <div class="form-row">
+                <label>Altura (cm)</label>
+                <input type="number" step="0.01" name="height" value="{{ product.height ?? '' }}">
+            </div>
+            <div class="form-row">
+                <label>Largura (cm)</label>
+                <input type="number" step="0.01" name="width" value="{{ product.width ?? '' }}">
+            </div>
+            <div class="form-row">
+                <label>Comprimento (cm)</label>
+                <input type="number" step="0.01" name="length" value="{{ product.length ?? '' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <label>Adicionar imagem</label>
+            <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a href="{{ base_url('/admin/produtos') }}" class="btn">Cancelar</a>
+    </form>
+
+    {% if images %}
+    <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
+        {% for image in images %}
+            <div style="text-align:center;">
+                <img src="{{ base_url(image.path) }}" class="thumb" style="width:80px;height:80px;">
+                <form method="post" action="{{ base_url('/admin/produtos/' ~ product.id ~ '/imagens/' ~ image.id ~ '/excluir') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Remover</button>
+                </form>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
